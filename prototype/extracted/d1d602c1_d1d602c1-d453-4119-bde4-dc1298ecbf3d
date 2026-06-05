@@ -1,0 +1,113 @@
+// Sidebar + Topbar + shared layout pieces
+function Sidebar({ screen, go, counts }) {
+  const Item = ({ id, icon, label, count, dot }) => (
+    <div className={`sb-item ${screen === id ? 'active' : ''}`} onClick={() => go(id)}>
+      {icon}
+      <span>{label}</span>
+      {count != null && <span className="count">{count}</span>}
+      {dot && <span className="dot" />}
+    </div>
+  );
+  return (
+    <aside className="sidebar">
+      <div className="sb-brand">
+        <div className="sb-logo">K</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="sb-name">Kyzen</div>
+          <div className="sb-firm">Updhyay Padia &amp; Associates</div>
+        </div>
+        <div style={{ marginLeft: 'auto', color: 'var(--ink-4)' }}>
+          <I.chevD size={14} />
+        </div>
+      </div>
+
+      <div className="sb-search">
+        <I.search size={14} />
+        <input placeholder="Search clients, docs…" />
+        <kbd>⌘K</kbd>
+      </div>
+
+      <div className="sb-section">
+        <div className="sb-nav">
+          <Item id="dashboard" icon={<I.home size={16} />} label="Dashboard" />
+          <Item id="clients" icon={<I.users size={16} />} label="Clients" count={148} />
+          <Item id="calendar" icon={<I.calendar size={16} />} label="Compliance calendar" dot />
+          <Item id="inbox" icon={<I.chat size={16} />} label="WhatsApp inbox" count={7} />
+          <Item id="automations" icon={<I.bot size={16} />} label="Automations" />
+          <Item id="docs" icon={<I.folder size={16} />} label="Document vault" />
+          <Item id="analytics" icon={<I.chart size={16} />} label="Analytics" />
+        </div>
+      </div>
+
+      <div className="sb-section">
+        <div className="sb-section-label">Workspace</div>
+        <div className="sb-nav">
+          <Item id="team" icon={<I.briefcase size={16} />} label="Team" />
+          <Item id="settings" icon={<I.settings size={16} />} label="Settings" />
+        </div>
+      </div>
+
+      <div className="sb-footer">
+        <div className="sb-user" onClick={() => go('settings')}>
+          <div className="avatar c1">MP</div>
+          <div className="sb-user-info">
+            <div className="sb-user-name">Mahesh Padia</div>
+            <div className="sb-user-role">Partner · CA</div>
+          </div>
+          <div style={{ color: 'var(--ink-4)' }}><I.chevR size={14} /></div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Topbar({ crumbs, actions }) {
+  return (
+    <div className="topbar">
+      <div className="crumbs">
+        {crumbs.map((c, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="sep"><I.chevR size={12} /></span>}
+            <span className={i === crumbs.length - 1 ? 'current' : ''}>{c}</span>
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="topbar-actions">
+        {actions}
+        <button className="icon-btn"><I.refresh size={16} /></button>
+        <button className="icon-btn"><I.bell size={16} /><span className="badge-dot" /></button>
+        <button className="icon-btn"><I.settings size={16} /></button>
+      </div>
+    </div>
+  );
+}
+
+// Sparkline utility
+function Sparkline({ data, color = 'var(--primary)', w = 70, h = 22 }) {
+  const max = Math.max(...data); const min = Math.min(...data);
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * w;
+    const y = h - ((v - min) / (max - min || 1)) * (h - 2) - 1;
+    return `${x},${y}`;
+  }).join(' ');
+  return (
+    <svg width={w} height={h} style={{ display: 'block' }}>
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Bars({ data, color = 'var(--primary)', w = 70, h = 24 }) {
+  const max = Math.max(...data);
+  const bw = (w - (data.length - 1) * 2) / data.length;
+  return (
+    <svg width={w} height={h}>
+      {data.map((v, i) => {
+        const bh = (v / max) * h;
+        return <rect key={i} x={i * (bw + 2)} y={h - bh} width={bw} height={bh} fill={color} opacity={i === data.length - 1 ? 1 : 0.4} rx="1" />;
+      })}
+    </svg>
+  );
+}
+
+Object.assign(window, { Sidebar, Topbar, Sparkline, Bars });

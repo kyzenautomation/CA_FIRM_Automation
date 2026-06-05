@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kyzen Automation — Product Roadmap</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; line-height: 1.6; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+h1 { font-size: 2rem; font-weight: 700; color: #fff; }
+.tagline { color: #64748b; font-size: 1rem; margin: .3rem 0 2rem; }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.75rem; border-bottom: 1px solid #1e2a3a; padding-bottom: 1rem; }
+.tab { padding: 7px 18px; border-radius: 20px; border: 1px solid #2d3748; background: #141c28; color: #94a3b8; cursor: pointer; font-size: .85rem; transition: all .15s; white-space: nowrap; }
+.tab.active { background: #00c896; border-color: #00c896; color: #0f1117; font-weight: 600; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.card { background: #141c28; border: 1px solid #1e2a3a; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.card-title { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: .5rem; }
+.card-body { font-size: .875rem; color: #94a3b8; line-height: 1.75; }
+.card-body strong { color: #e2e8f0; }
+.card-body a { color: #00c896; text-decoration: none; }
+
+.card.accent-green { border-left: 3px solid #00c896; }
+.card.accent-purple { border-left: 3px solid #7c3aed; }
+.card.accent-blue { border-left: 3px solid #0891b2; }
+.card.accent-amber { border-left: 3px solid #d97706; }
+.card.accent-red { border-left: 3px solid #dc2626; }
+
+/* Section label */
+.sec { font-size: .7rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .08em; margin: 1.5rem 0 .6rem; }
+
+/* Phase timeline */
+.phase { display: flex; gap: 14px; margin-bottom: 1.2rem; }
+.phase-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+.ph1 { background: #0a2a1a; color: #00c896; border: 1.5px solid #00c896; }
+.ph2 { background: #1a1a3a; color: #7c3aed; border: 1.5px solid #7c3aed; }
+.ph3 { background: #0a1a2f; color: #0891b2; border: 1.5px solid #0891b2; }
+.ph4 { background: #2a1a0a; color: #d97706; border: 1.5px solid #d97706; }
+.phase-body { flex: 1; }
+.phase-title { font-size: .95rem; font-weight: 600; color: #fff; margin-bottom: 3px; }
+.phase-meta { font-size: .78rem; color: #475569; margin-bottom: 6px; }
+.phase-desc { font-size: .85rem; color: #94a3b8; line-height: 1.65; }
+
+/* Grid */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media(max-width:620px) { .g2,.g3 { grid-template-columns: 1fr; } }
+
+/* Badges */
+.badge { display: inline-block; font-size: .7rem; padding: 2px 9px; border-radius: 20px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+.b-green { background: #0a2a1a; color: #00c896; border: 1px solid #00c896; }
+.b-amber { background: #2a1a0a; color: #d97706; border: 1px solid #d97706; }
+.b-red { background: #2a0a0a; color: #dc2626; border: 1px solid #dc2626; }
+.b-blue { background: #0a1a2f; color: #38bdf8; border: 1px solid #38bdf8; }
+.b-purple { background: #1a0a2f; color: #a78bfa; border: 1px solid #7c3aed; }
+
+/* Code */
+.code { background: #0d1117; border: 1px solid #1e2a3a; border-radius: 8px; padding: 12px 16px; font-family: 'Fira Code', monospace; font-size: .8rem; color: #e2e8f0; line-height: 1.7; overflow-x: auto; margin: 8px 0; }
+.ck { color: #38bdf8; } .cv { color: #a3e635; } .cc { color: #475569; } .cs { color: #fbbf24; }
+
+/* Metric */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin-bottom: 1rem; }
+.metric { background: #141c28; border: 1px solid #1e2a3a; border-radius: 8px; padding: 14px; }
+.metric-val { font-size: 1.6rem; font-weight: 700; color: #00c896; }
+.metric-label { font-size: .75rem; color: #64748b; margin-top: 2px; }
+
+/* List */
+.list { list-style: none; padding: 0; }
+.list li { padding: 5px 0; font-size: .875rem; color: #94a3b8; display: flex; gap: 9px; line-height: 1.5; }
+.list li::before { content: "→"; color: #00c896; flex-shrink: 0; font-weight: 700; }
+.list.check li::before { content: "✓"; }
+.list.cross li::before { content: "✗"; color: #dc2626; }
+
+/* Comparison table */
+.cmp { width: 100%; border-collapse: collapse; font-size: .83rem; margin: .5rem 0; }
+.cmp th { background: #0d1117; color: #64748b; font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid #1e2a3a; }
+.cmp td { padding: 10px 12px; border-bottom: 1px solid #141c28; color: #94a3b8; vertical-align: top; }
+.cmp tr:last-child td { border-bottom: none; }
+.cmp .highlight { color: #00c896; font-weight: 600; }
+.cmp .muted { color: #475569; }
+
+/* Divider */
+.div { height: 1px; background: #1e2a3a; margin: 1.2rem 0; }
+.info { background: #0a1a2f; border: 1px solid #1e3a5f; border-radius: 8px; padding: 12px 14px; font-size: .83rem; color: #93c5fd; margin: 10px 0; }
+.warn { background: #1f1a0a; border: 1px solid #92400e; border-radius: 8px; padding: 12px 14px; font-size: .83rem; color: #fbbf24; margin: 10px 0; }
+.tip { background: #0a2a1a; border: 1px solid #065f46; border-radius: 8px; padding: 12px 14px; font-size: .83rem; color: #6ee7b7; margin: 10px 0; }
+
+/* Pricing cards */
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media(max-width:620px) { .pricing-grid { grid-template-columns: 1fr; } }
+.price-card { background: #141c28; border: 1px solid #1e2a3a; border-radius: 12px; padding: 1.25rem; }
+.price-card.featured { border-color: #00c896; }
+.price-name { font-size: .9rem; font-weight: 600; color: #fff; margin-bottom: 3px; }
+.price-tag { font-size: .75rem; color: #64748b; margin-bottom: 12px; }
+.price-val { font-size: 1.6rem; font-weight: 700; color: #00c896; }
+.price-period { font-size: .8rem; color: #475569; }
+.price-features { margin-top: 12px; }
+.price-features li { font-size: .8rem; color: #94a3b8; padding: 3px 0; display: flex; gap: 7px; }
+.price-features li::before { content: "✓"; color: #00c896; flex-shrink: 0; }
+
+/* Stack diagram */
+.stack-layer { background: #141c28; border: 1px solid #1e2a3a; border-radius: 8px; padding: 12px 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 14px; }
+.stack-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; flex-shrink: 0; }
+.stack-title { font-size: .875rem; font-weight: 600; color: #fff; }
+.stack-sub { font-size: .78rem; color: #64748b; }
+.stack-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.stag { font-size: .7rem; padding: 1px 7px; border-radius: 20px; background: #0d1117; border: 1px solid #1e2a3a; color: #475569; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kyzen Automation</h1>
+  <p class="tagline">From freelance project → scalable SaaS product — everything you need to know</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('model',this)">Business model</button>
+    <button class="tab" onclick="show('product',this)">Product architecture</button>
+    <button class="tab" onclick="show('build',this)">What to build</button>
+    <button class="tab" onclick="show('gtm',this)">Go-to-market</button>
+    <button class="tab" onclick="show('pricing',this)">Pricing strategy</button>
+    <button class="tab" onclick="show('legal',this)">Legal & compliance</button>
+    <button class="tab" onclick="show('money',this)">Financials</button>
+    <button class="tab" onclick="show('roadmap',this)">Phase roadmap</button>
+  </div>
+
+  <!-- BUSINESS MODEL -->
+  <div class="panel active" id="model">
+    <div class="sec">The big picture</div>
+    <div class="card accent-green">
+      <div class="card-title">Consultant vs Product — what's the difference?</div>
+      <div class="card-body">
+        Right now you're a <strong>consultant</strong>: you build custom automations, charge a one-time fee, and repeat for each client. That doesn't scale — your income is capped by your time.<br><br>
+        A <strong>product</strong> means you build once, sell many times. Clients pay a monthly subscription to use Kyzen Automation. You fix bugs once, add features once, and every new client added costs you near zero. That's how you go from ₹50k/month to ₹10L/month with the same team.
+      </div>
+    </div>
+
+    <div class="sec">Three models you can choose from</div>
+    <div class="g3">
+      <div class="card">
+        <div class="card-title">Model 1: Pure SaaS <span class="badge b-green">Scalable</span></div>
+        <div class="card-body">
+          One hosted platform. Clients sign up, configure settings, pay monthly. You manage one codebase. Maximum scale, maximum complexity to build.
+          <br><br><strong>Revenue:</strong> ₹2k–15k/firm/month recurring
+        </div>
+      </div>
+      <div class="card" style="border-color:#00c896;">
+        <div class="card-title">Model 2: SaaS + Setup fee <span class="badge b-blue">Recommended</span></div>
+        <div class="card-body">
+          One-time onboarding fee (₹20k–50k) covers your setup time. Then monthly subscription for the platform. Best of both worlds — cash upfront + recurring revenue.
+          <br><br><strong>Revenue:</strong> ₹20k setup + ₹5k–12k/month
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Model 3: White-label agency <span class="badge b-amber">High margin</span></div>
+        <div class="card-body">
+          Sell Kyzen to other automation agencies/freelancers. They rebrand it and sell to their clients. You charge them per seat or revenue share.
+          <br><br><strong>Revenue:</strong> ₹1k–3k/sub-account/month
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">Who exactly is your customer?</div>
+    <div class="g2">
+      <div class="card accent-green">
+        <div class="card-title">Primary: CA firms (ICP #1)</div>
+        <div class="card-body">
+          <ul class="list">
+            <li>50–500 clients per firm</li>
+            <li>2–15 staff members</li>
+            <li>Already paying for CA software (Tally, practice management)</li>
+            <li>Pain: 40% time on repetitive client communication</li>
+            <li>Budget: ₹5k–20k/month is normal for software</li>
+            <li>Decision maker: CA Partner (1 person to convince)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card accent-blue">
+        <div class="card-title">Secondary: CS firms, Tax consultants (ICP #2)</div>
+        <div class="card-body">
+          <ul class="list">
+            <li>Company Secretary firms have same workflow pain</li>
+            <li>ROC filings, MCA compliance — same automation applies</li>
+            <li>Tax consultants without CA degree — 50k+ in India</li>
+            <li>Lower budget but huge volume</li>
+            <li>Can expand to them after product-market fit with CAs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">The competitive moat</div>
+    <div class="card">
+      <div class="card-body">
+        Generic tools like Zapier or Make.com exist but they require technical knowledge. Interakt/WATI handle WhatsApp but have no CA-specific logic. Turia and Practive handle CA practice management but have no AI. <strong>Kyzen's moat is the combination:</strong> CA domain knowledge + WhatsApp automation + AI — pre-built, ready to use, priced for Indian SMEs. Nobody in India has packaged this specifically for CA firms with Indian tax deadlines, GST logic, and TallyPrime integration built in.
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT ARCHITECTURE -->
+  <div class="panel" id="product">
+    <div class="sec">What Kyzen looks like as a product</div>
+    <div class="info">You're building a multi-tenant SaaS. Each CA firm is a "tenant" — they get their own isolated data, WhatsApp number, client list, and settings. One codebase, one deployment, infinite tenants.</div>
+
+    <div class="sec">Core modules</div>
+    <div class="g2">
+      <div class="card accent-green">
+        <div class="card-title">Module 1: Dashboard</div>
+        <div class="card-body">Web app that CA staff log into. Shows: active clients, pending documents, upcoming deadlines, message history, task assignments, payment status. Built in React/Next.js.</div>
+      </div>
+      <div class="card accent-purple">
+        <div class="card-title">Module 2: WhatsApp Engine</div>
+        <div class="card-body">Handles all inbound/outbound WhatsApp messages. Connects to Evolution API or official Meta API. Routes messages to the right workflow based on intent detection.</div>
+      </div>
+      <div class="card accent-blue">
+        <div class="card-title">Module 3: AI Brain</div>
+        <div class="card-body">Claude API integration. Powers: query answering (RAG on Indian tax law), document validation, personalized message generation, cash flow analysis, tax saving recommendations.</div>
+      </div>
+      <div class="card accent-amber">
+        <div class="card-title">Module 4: Compliance Calendar</div>
+        <div class="card-body">Pre-built Indian tax deadline engine. GSTR-1, GSTR-3B, TDS, ITR, advance tax, ROC, MCA — all mapped. Firm configures which clients get which reminders. Runs automatically.</div>
+      </div>
+      <div class="card accent-red">
+        <div class="card-title">Module 5: Document Vault</div>
+        <div class="card-body">Google Drive integration. Auto-creates folder structure per client. Validates incoming documents with Claude Vision. Tracks what's received vs pending per client per season.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Module 6: Billing & Payments</div>
+        <div class="card-body">Generates and sends invoices to CA firm's clients. Razorpay payment links. Tracks paid/overdue. Pushes entries to TallyPrime. This module alone saves 5–8 hours/week per firm.</div>
+      </div>
+    </div>
+
+    <div class="sec">Tech stack — what to build it on</div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#0a2a1a;color:#00c896;">FE</div>
+      <div>
+        <div class="stack-title">Frontend — Next.js + Tailwind CSS</div>
+        <div class="stack-sub">Dashboard for CA firms. Multi-tenant with firm-specific subdomain (firm-mehta.kyzenautomation.in)</div>
+        <div class="stack-tags"><span class="stag">Next.js 14</span><span class="stag">React</span><span class="stag">Tailwind</span><span class="stag">shadcn/ui</span><span class="stag">Recharts</span></div>
+      </div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#0a1a2f;color:#38bdf8;">BE</div>
+      <div>
+        <div class="stack-title">Backend — FastAPI (Python)</div>
+        <div class="stack-sub">REST API. Handles webhooks, business logic, AI calls, Google Drive/Sheets integration. Python is ideal because of your ML background + LangGraph familiarity.</div>
+        <div class="stack-tags"><span class="stag">FastAPI</span><span class="stag">Python 3.12</span><span class="stag">LangGraph</span><span class="stag">Pydantic</span><span class="stag">Celery</span></div>
+      </div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#1a0a2f;color:#a78bfa;">DB</div>
+      <div>
+        <div class="stack-title">Database — PostgreSQL + Redis</div>
+        <div class="stack-sub">PostgreSQL for all structured data (tenants, clients, deadlines, logs). Redis for job queues, caching, and WhatsApp conversation sessions.</div>
+        <div class="stack-tags"><span class="stag">PostgreSQL</span><span class="stag">Redis</span><span class="stag">SQLAlchemy</span><span class="stag">Alembic</span></div>
+      </div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#2a1a0a;color:#d97706;">WA</div>
+      <div>
+        <div class="stack-title">WhatsApp — Evolution API (Phase 1) → Meta Official (Phase 2)</div>
+        <div class="stack-sub">Each tenant gets their own WhatsApp instance on your Evolution API server. Later migrate to Meta's official Cloud API for reliability + green tick.</div>
+        <div class="stack-tags"><span class="stag">Evolution API</span><span class="stag">Meta Cloud API</span><span class="stag">Webhooks</span></div>
+      </div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#0a2a1a;color:#00c896;">AI</div>
+      <div>
+        <div class="stack-title">AI — Claude API + ChromaDB (RAG)</div>
+        <div class="stack-sub">Claude Haiku for fast cheap responses, Claude Sonnet for document analysis and complex reasoning. ChromaDB for vector search over Indian tax law knowledge base.</div>
+        <div class="stack-tags"><span class="stag">Claude API</span><span class="stag">ChromaDB</span><span class="stag">LangGraph</span><span class="stag">embeddings</span></div>
+      </div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-icon" style="background:#0a1a2f;color:#38bdf8;">INF</div>
+      <div>
+        <div class="stack-title">Infrastructure — Railway or Render (start) → AWS/GCP (scale)</div>
+        <div class="stack-sub">Start cheap: Railway.app (~$20/month for everything). When you have 20+ paying clients, migrate to AWS with proper DevOps. Don't over-engineer early.</div>
+        <div class="stack-tags"><span class="stag">Railway.app</span><span class="stag">Docker</span><span class="stag">GitHub Actions CI/CD</span><span class="stag">Cloudflare</span></div>
+      </div>
+    </div>
+
+    <div class="sec">Multi-tenancy — how it works</div>
+    <div class="code"><span class="cc"># Database schema — key tables</span>
+
+<span class="ck">tenants</span>             <span class="cc"># Each CA firm is a tenant</span>
+  id, name, subdomain, plan, whatsapp_number, created_at
+
+<span class="ck">clients</span>             <span class="cc"># CA firm's clients — scoped to tenant_id</span>
+  id, tenant_id, name, phone, pan, client_type, services[]
+
+<span class="ck">deadlines</span>           <span class="cc"># Pre-seeded Indian tax deadlines + custom ones</span>
+  id, name, day_of_month, month, applies_to[], description
+
+<span class="ck">reminder_logs</span>       <span class="cc"># Audit trail of every message sent</span>
+  id, tenant_id, client_id, deadline_id, sent_at, status
+
+<span class="ck">documents</span>           <span class="cc"># Document tracking per client per season</span>
+  id, tenant_id, client_id, doc_type, fy, status, drive_url
+
+<span class="ck">messages</span>            <span class="cc"># WhatsApp message history</span>
+  id, tenant_id, phone, direction, content, timestamp
+
+<span class="ck">subscriptions</span>       <span class="cc"># Billing — which plan each tenant is on</span>
+  id, tenant_id, plan, amount, billing_cycle, next_billing</div>
+  </div>
+
+  <!-- WHAT TO BUILD -->
+  <div class="panel" id="build">
+    <div class="sec">MVP — what to build first (8–12 weeks)</div>
+    <div class="warn">Don't build everything. Build the smallest thing that delivers clear value, get 3 paying clients, then expand. The mistake most founders make is building for 6 months before talking to a customer.</div>
+
+    <div class="card accent-green">
+      <div class="card-title">MVP scope — 4 features only</div>
+      <div class="card-body">
+        <ul class="list" style="margin-top:6px;">
+          <li><strong>Client database</strong> — web form to add clients, their phone, services, type</li>
+          <li><strong>Deadline reminder engine</strong> — auto WhatsApp reminders for GST/ITR/TDS dates</li>
+          <li><strong>Filing status notification</strong> — staff marks filed → client gets WhatsApp confirmation</li>
+          <li><strong>Document collection bot</strong> — WhatsApp bot asks for docs, saves to Drive, tracks status</li>
+        </ul>
+        <br>These 4 features alone save CA firms 10+ hours/week. That's enough to charge ₹3k–5k/month.
+      </div>
+    </div>
+
+    <div class="sec">Build sequence</div>
+    <div class="phase">
+      <div class="phase-dot ph1">W1</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 1–2: Infrastructure setup</div>
+        <div class="phase-desc">Set up FastAPI backend, PostgreSQL, Redis. Deploy to Railway. Build tenant registration + login (NextAuth.js). Basic dashboard shell. GitHub repo with CI/CD pipeline.</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot ph1">W3</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 3–4: Client management + WhatsApp connection</div>
+        <div class="phase-desc">Client add/edit/delete in dashboard. Evolution API integration — each tenant gets a WhatsApp instance. QR code scan flow. Send test message from dashboard. Webhook receiver working.</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot ph2">W5</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 5–6: Deadline engine</div>
+        <div class="phase-desc">Pre-seed all Indian tax deadlines in DB. Celery beat scheduler runs daily at 9 AM. Filters clients by deadline type. Sends templated WhatsApp reminders. Logs everything. Dashboard shows reminder history.</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot ph2">W7</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 7–8: Document collection bot</div>
+        <div class="phase-desc">Inbound WhatsApp webhook handler. Media download from Evolution API. Google Drive OAuth + auto-folder creation. Document status tracker in dashboard. WhatsApp confirmation messages.</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot ph3">W9</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 9–10: Polish + onboarding flow</div>
+        <div class="phase-desc">Self-serve signup flow. Firm profile setup wizard. Import clients from CSV. Template message editor. Basic analytics (messages sent, docs received, deadlines covered). Fix bugs from your father's firm testing.</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot ph3">W11</div>
+      <div class="phase-body">
+        <div class="phase-title">Week 11–12: First 3 paying clients</div>
+        <div class="phase-desc">Onboard father's firm (free — your live testbed). Onboard 2 more CA firms from his network (₹3k/month each). Collect feedback. Fix real-world issues. Document what breaks.</div>
+      </div>
+    </div>
+
+    <div class="sec">What NOT to build in MVP</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-body">
+          <ul class="list cross">
+            <li>AI query chatbot (add in month 3)</li>
+            <li>Invoice OCR → Tally (add in month 4)</li>
+            <li>Cash flow forecasting (add in month 6)</li>
+            <li>Mobile app (web is fine for 12 months)</li>
+            <li>Multi-language support (ship English+Hindi later)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <ul class="list check">
+            <li>Good error handling and logging</li>
+            <li>Tenant data isolation (security)</li>
+            <li>Simple, clean UI — not beautiful, functional</li>
+            <li>Reliable WhatsApp delivery (retry logic)</li>
+            <li>Basic usage analytics for you to track</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GO TO MARKET -->
+  <div class="panel" id="gtm">
+    <div class="sec">Your unfair advantages in GTM</div>
+    <div class="g3">
+      <div class="card accent-green">
+        <div class="card-title">Father's CA network</div>
+        <div class="card-body">Warm intros to 20–50 CA firms in Rajkot instantly. This is worth lakhs in sales cost. Use it as your primary channel for the first 12 months.</div>
+      </div>
+      <div class="card accent-blue">
+        <div class="card-title">Radhe Softwares distribution</div>
+        <div class="card-body">You're already a 3-star Tally partner. CA firms who buy Tally from you are perfect Kyzen leads. Bundle or cross-sell naturally.</div>
+      </div>
+      <div class="card accent-purple">
+        <div class="card-title">Demo-ready product</div>
+        <div class="card-body">You can show a live working product (father's firm). Real client messages, real documents, real reminders. Nothing beats a live demo in a sales meeting.</div>
+      </div>
+    </div>
+
+    <div class="sec">GTM phases</div>
+    <div class="card accent-green">
+      <div class="card-title">Phase 1 — Rajkot (Month 1–6): 10 clients, ₹30k–60k MRR</div>
+      <div class="card-body">
+        <strong>Channel:</strong> Father's referrals + direct cold walk-ins to CA offices near Dhirubhai Ambani University area.<br><br>
+        <strong>Playbook:</strong>
+        <ul class="list" style="margin-top:6px;">
+          <li>Book 30-minute meeting with CA (your father introduces)</li>
+          <li>Show live demo on laptop — father's firm as example</li>
+          <li>Offer free 30-day trial — they put in their clients and see reminders work</li>
+          <li>After 30 days: "Kitna time bacha? Hum ₹5k/month lo." Close is easy when they've seen it work.</li>
+          <li>Ask each client for 2 referrals to other CAs</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card accent-purple">
+      <div class="card-title">Phase 2 — Gujarat (Month 6–12): 50 clients, ₹2.5L–5L MRR</div>
+      <div class="card-body">
+        <strong>Channel:</strong> ICAI (Institute of Chartered Accountants of India) — they have local chapters in every city. Ahmedabad, Surat, Baroda, Rajkot. Sponsor or speak at local CPE events. CA firms talk to each other constantly — word of mouth is extremely strong in this community.<br><br>
+        <strong>Playbook:</strong>
+        <ul class="list" style="margin-top:6px;">
+          <li>Get listed in ICAI Gujarat regional publications</li>
+          <li>Partner with Tally distributors — they sell to CA firms daily</li>
+          <li>LinkedIn content: post case studies, time saved, screenshots of live reminders</li>
+          <li>WhatsApp groups: there are hundreds of CA WhatsApp groups in Gujarat — get introduced</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card accent-amber">
+      <div class="card-title">Phase 3 — Pan India (Month 12+): 200+ clients, ₹15L+ MRR</div>
+      <div class="card-body">
+        <strong>Channel:</strong> Inbound (SEO + content), partnerships with CA software vendors, ICAI national events, and a partner/reseller program for other automation consultants.<br><br>
+        <strong>Channels to add:</strong>
+        <ul class="list" style="margin-top:6px;">
+          <li>SEO: "CA firm WhatsApp automation India" — low competition, high intent</li>
+          <li>YouTube: tutorials on CA automation — builds trust + inbound leads</li>
+          <li>CA influencers on LinkedIn/Instagram — many have 10k–100k followers</li>
+          <li>Reseller program: other consultants sell Kyzen, earn 20–30% revenue share</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">The sales conversation</div>
+    <div class="code"><span class="cc"># How to pitch in a CA meeting (in Gujarati/Hindi or English)</span>
+
+<span class="cs">"Aapke firm mein kitne clients hain? (How many clients?)"</span>
+→ They say 200
+
+<span class="cs">"Har mahine kitne calls/messages aate hain GST ke baare mein?"</span>
+→ They say 50-100
+
+<span class="cs">"Kyzen yeh sab automatically karta hai. Clients ko reminder jaata hai,
+documents collect hote hain, filing confirm hoti hai — sab WhatsApp pe,
+bina staff ke. Aapke staff ko sirf CA-level kaam karna hoga."</span>
+
+<span class="cs">"Pehle mahine free try karein. Ek bhi paisa nahi. Sirf apne clients daalo."</span>
+
+<span class="cc"># After 30 days:</span>
+<span class="cs">"Kitna time bacha? → Kuch clients ne documents bhi time pe bheje?"</span>
+→ "Haan, bilkul."
+<span class="cs">"₹5,000/month mein yeh sab — ek junior staff ki salary se kam."</span></div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="panel" id="pricing">
+    <div class="sec">Pricing strategy</div>
+    <div class="info">Price based on value delivered, not cost to build. A CA firm saves 10–15 hours/week with Kyzen. At ₹300/hour for a junior staff member, that's ₹12,000–18,000/month saved. Charging ₹5k–8k/month is a no-brainer for them.</div>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Starter</div>
+        <div class="price-tag">Up to 100 clients</div>
+        <div class="price-val">₹3,000</div>
+        <div class="price-period">/month</div>
+        <ul class="price-features" style="list-style:none;padding:0;margin-top:12px;">
+          <li>Deadline reminder engine</li>
+          <li>Filing status notifications</li>
+          <li>Client database (100 clients)</li>
+          <li>WhatsApp messaging</li>
+          <li>Document tracking</li>
+          <li>Email support</li>
+        </ul>
+      </div>
+      <div class="price-card featured">
+        <div style="font-size:.7rem;color:#00c896;font-weight:700;margin-bottom:6px;">MOST POPULAR</div>
+        <div class="price-name">Professional</div>
+        <div class="price-tag">Up to 400 clients</div>
+        <div class="price-val">₹7,000</div>
+        <div class="price-period">/month</div>
+        <ul class="price-features" style="list-style:none;padding:0;margin-top:12px;">
+          <li>Everything in Starter</li>
+          <li>AI query chatbot (GST/ITR)</li>
+          <li>Document collection bot</li>
+          <li>Bank statement analyzer</li>
+          <li>Monthly compliance reports</li>
+          <li>Task & workload dashboard</li>
+          <li>Priority WhatsApp support</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Enterprise</div>
+        <div class="price-tag">Unlimited clients</div>
+        <div class="price-val">₹15,000</div>
+        <div class="price-period">/month</div>
+        <ul class="price-features" style="list-style:none;padding:0;margin-top:12px;">
+          <li>Everything in Professional</li>
+          <li>Invoice OCR → TallyPrime</li>
+          <li>Tax saving advisor AI</li>
+          <li>Cash flow forecasting</li>
+          <li>IT notice handler</li>
+          <li>Loan eligibility AI</li>
+          <li>Dedicated onboarding</li>
+          <li>Custom integrations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">Add-on revenue</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">One-time onboarding fee</div>
+        <div class="card-body">Charge ₹10k–25k for setup, data migration, staff training, and first month hand-holding. This is standard in B2B SaaS and covers your time during onboarding. Most firms expect it.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Annual plan discount</div>
+        <div class="card-body">Offer 2 months free on annual payment (so ₹3k × 10 = ₹30k/year vs ₹36k). This gives you predictable cash flow and reduces churn. Target 40% of clients on annual plans.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Custom integration add-ons</div>
+        <div class="card-body">TallyPrime deep integration: ₹20k one-time. Custom WhatsApp number registration: ₹5k. Hindi/Gujarati language pack: ₹8k. These are upsells after the base subscription.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Reseller/Partner program</div>
+        <div class="card-body">Other Tally distributors or CA consultants sell Kyzen and earn 25% recurring commission. They do the sales, you do the product. Scales your reach without hiring a sales team.</div>
+      </div>
+    </div>
+
+    <div class="sec">Unit economics at scale</div>
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-val">₹7k</div><div class="metric-label">Avg revenue per client/month</div></div>
+      <div class="metric"><div class="metric-val">₹500</div><div class="metric-label">Infra cost per client/month</div></div>
+      <div class="metric"><div class="metric-val">93%</div><div class="metric-label">Gross margin</div></div>
+      <div class="metric"><div class="metric-val">18 mo</div><div class="metric-label">Avg CA firm stays subscribed</div></div>
+      <div class="metric"><div class="metric-val">₹1.26L</div><div class="metric-label">LTV per client</div></div>
+      <div class="metric"><div class="metric-val">< ₹5k</div><div class="metric-label">CAC via referrals</div></div>
+    </div>
+  </div>
+
+  <!-- LEGAL -->
+  <div class="panel" id="legal">
+    <div class="sec">Legal structure</div>
+    <div class="card accent-green">
+      <div class="card-title">Step 1: Register a Private Limited Company <span class="badge b-green">Do this first</span></div>
+      <div class="card-body">
+        Register "Kyzen Automation Private Limited" (or OPC — One Person Company if solo).<br><br>
+        <strong>Why Pvt Ltd over sole proprietorship:</strong>
+        <ul class="list" style="margin-top:6px;">
+          <li>Clients trust a registered company over a freelancer</li>
+          <li>Can raise funding later (VCs don't invest in proprietorships)</li>
+          <li>Limited liability — your personal assets are protected</li>
+          <li>Better for contracts, NDAs, and enterprise clients</li>
+        </ul>
+        <br><strong>Cost:</strong> ₹8,000–15,000 through a CA (your father can help). Takes 7–10 business days.<br>
+        <strong>Documents needed:</strong> PAN, Aadhaar, address proof, DSC (Digital Signature Certificate).
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Step 2: GST Registration</div>
+        <div class="card-body">Once revenue exceeds ₹20L/year (or you expect to), register for GST. As a software/SaaS company, you charge 18% GST on invoices. Your father can register you in a day.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Step 3: Business bank account</div>
+        <div class="card-body">Open a current account in the company name. HDFC/ICICI are best for startups — good net banking, API access for Razorpay. Never mix personal and business money.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Step 4: Razorpay / Payment gateway</div>
+        <div class="card-body">Register Razorpay under the company. Enables auto-billing subscriptions — clients' cards charged monthly automatically. Takes 3–5 days to activate with company documents.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Step 5: Trademark</div>
+        <div class="card-body">File for "Kyzen Automation" trademark under Class 42 (software services). Cost: ₹9,000 online. Optional in early days but protects your brand. File within first 6 months.</div>
+      </div>
+    </div>
+
+    <div class="sec">Documents you must have before selling</div>
+    <div class="card">
+      <div class="card-title">Terms of Service + Privacy Policy + SLA</div>
+      <div class="card-body">
+        <ul class="list">
+          <li><strong>Terms of Service:</strong> What you will/won't do, payment terms, cancellation policy, limitation of liability. Use a lawyer or vakilsearch.com template (₹3k–5k).</li>
+          <li><strong>Privacy Policy:</strong> You handle CA firm client data (PAN, phone numbers). DPDP Act 2023 (India's data protection law) requires a privacy policy. Critical for trust.</li>
+          <li><strong>Data Processing Agreement (DPA):</strong> CA firms are your data processors. You need a contract stating you don't use their client data for anything else.</li>
+          <li><strong>SLA (Service Level Agreement):</strong> Uptime guarantee (99.5%), response time for support (24 hours). Sets expectations and builds trust.</li>
+          <li><strong>Subscription agreement:</strong> Monthly payment terms, what happens if they don't pay, notice period for cancellation (typically 30 days).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">Data & compliance risks</div>
+    <div class="warn">CA firms handle sensitive client data — PAN numbers, financial information, bank details. You must: (1) encrypt all data at rest and in transit, (2) never store raw documents on your servers (use Google Drive — they're responsible), (3) have a data breach response plan, (4) comply with India's DPDP Act 2023. Getting this wrong can destroy trust and create legal liability.</div>
+
+    <div class="card">
+      <div class="card-title">WhatsApp compliance</div>
+      <div class="card-body">
+        If using Evolution API (unofficial): you're not violating any Indian law, but WhatsApp's ToS. Risk is WhatsApp banning the number. Mitigation: use dedicated numbers per firm, send only relevant messages, respect opt-outs.<br><br>
+        For the official Meta API (Whatomate): Meta requires business verification. Messages must use pre-approved templates for outbound. More compliant, more credible. Aim to migrate within 12 months.
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCIALS -->
+  <div class="panel" id="money">
+    <div class="sec">Cost structure to run Kyzen as a product</div>
+    <div class="card">
+      <div class="card-title">Monthly costs at different scales</div>
+      <table class="cmp" style="margin-top:10px;">
+        <tr>
+          <th>Cost item</th>
+          <th>0–10 clients</th>
+          <th>10–50 clients</th>
+          <th>50–200 clients</th>
+        </tr>
+        <tr>
+          <td>Server (Railway/Hetzner)</td>
+          <td>₹2,000</td>
+          <td>₹5,000</td>
+          <td>₹15,000</td>
+        </tr>
+        <tr>
+          <td>Claude API (Haiku mostly)</td>
+          <td>₹500</td>
+          <td>₹3,000</td>
+          <td>₹10,000</td>
+        </tr>
+        <tr>
+          <td>WhatsApp (Evolution API — free software)</td>
+          <td>₹0</td>
+          <td>₹0</td>
+          <td>₹0</td>
+        </tr>
+        <tr>
+          <td>WhatsApp (Meta official — per conversation)</td>
+          <td class="muted">Not yet</td>
+          <td class="muted">Not yet</td>
+          <td>₹8,000</td>
+        </tr>
+        <tr>
+          <td>Google Workspace (Drive API)</td>
+          <td>₹150</td>
+          <td>₹150</td>
+          <td>₹500</td>
+        </tr>
+        <tr>
+          <td>Razorpay payment gateway (2% fees)</td>
+          <td>₹600</td>
+          <td>₹7,000</td>
+          <td>₹21,000</td>
+        </tr>
+        <tr>
+          <td>Domain + SSL + CDN</td>
+          <td>₹500</td>
+          <td>₹500</td>
+          <td>₹500</td>
+        </tr>
+        <tr>
+          <td><strong>Total monthly costs</strong></td>
+          <td class="highlight">₹3,750</td>
+          <td class="highlight">₹15,650</td>
+          <td class="highlight">₹55,000</td>
+        </tr>
+        <tr>
+          <td><strong>Revenue (avg ₹7k/client)</strong></td>
+          <td class="highlight">₹70,000</td>
+          <td class="highlight">₹3,50,000</td>
+          <td class="highlight">₹14,00,000</td>
+        </tr>
+        <tr>
+          <td><strong>Gross profit</strong></td>
+          <td class="highlight">₹66,250</td>
+          <td class="highlight">₹3,34,350</td>
+          <td class="highlight">₹13,45,000</td>
+        </tr>
+        <tr>
+          <td><strong>Gross margin</strong></td>
+          <td class="highlight">95%</td>
+          <td class="highlight">95%</td>
+          <td class="highlight">96%</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="sec">Revenue milestones</div>
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-val">3 mo</div><div class="metric-label">First paying client</div></div>
+      <div class="metric"><div class="metric-val">6 mo</div><div class="metric-label">₹35k–70k MRR (5–10 clients)</div></div>
+      <div class="metric"><div class="metric-val">12 mo</div><div class="metric-label">₹2.5L–5L MRR (35–70 clients)</div></div>
+      <div class="metric"><div class="metric-val">24 mo</div><div class="metric-label">₹10L+ MRR (150+ clients)</div></div>
+    </div>
+
+    <div class="sec">What you need to invest upfront</div>
+    <div class="card">
+      <table class="cmp">
+        <tr><th>Item</th><th>Cost</th><th>Notes</th></tr>
+        <tr><td>Company registration (Pvt Ltd)</td><td>₹12,000</td><td>Father's CA firm can do this</td></tr>
+        <tr><td>Domain + hosting (6 months)</td><td>₹5,000</td><td>Railway.app + Cloudflare</td></tr>
+        <tr><td>Legal docs (ToS, Privacy Policy)</td><td>₹8,000</td><td>Vakilsearch or local lawyer</td></tr>
+        <tr><td>Dedicated SIM card (WhatsApp)</td><td>₹500</td><td>For your own testing instance</td></tr>
+        <tr><td>Claude API (development)</td><td>₹3,000</td><td>Testing and development usage</td></tr>
+        <tr><td>Logo + basic brand (optional)</td><td>₹3,000</td><td>Fiverr or Looka.com</td></tr>
+        <tr><td><strong>Total upfront</strong></td><td class="highlight"><strong>₹31,500</strong></td><td>Very lean to start</td></tr>
+      </table>
+    </div>
+
+    <div class="tip">You can start Kyzen Automation with ₹30,000–40,000 total investment. That's less than 1 month's salary at a job. And if you get even 2 clients at ₹5k/month, you're profitable within month 1. This is one of the lowest-cost SaaS businesses you can build.</div>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="panel" id="roadmap">
+    <div class="sec">12-month execution roadmap</div>
+
+    <div class="phase">
+      <div class="phase-dot ph1">M1–2</div>
+      <div class="phase-body">
+        <div class="phase-title">Foundation <span class="badge b-green">Build</span></div>
+        <div class="phase-meta">Months 1–2 | Goal: working MVP on father's firm</div>
+        <div class="phase-desc">
+          Register company. Set up infra (Railway, PostgreSQL, Redis). Build core backend (FastAPI). Evolution API integration. Client dashboard MVP. Deadline reminder engine working. <strong>Deploy to father's firm — real clients, real reminders.</strong> Fix everything that breaks.
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot ph1">M3</div>
+      <div class="phase-body">
+        <div class="phase-title">First paying clients <span class="badge b-green">Sell</span></div>
+        <div class="phase-meta">Month 3 | Goal: 3 paying clients, ₹15k MRR</div>
+        <div class="phase-desc">
+          Demo to 10 CA firms from father's network. Offer 30-day free trial. Close 3 at ₹3k–5k/month. Onboard them personally. This is your proof of concept. Every issue they face is a product improvement.
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot ph2">M4–5</div>
+      <div class="phase-body">
+        <div class="phase-title">AI features + polish <span class="badge b-purple">Expand</span></div>
+        <div class="phase-meta">Months 4–5 | Goal: 10 clients, launch Professional plan</div>
+        <div class="phase-desc">
+          Add AI query chatbot (Claude + RAG on Indian tax law). Add document collection bot with Claude Vision validation. Build monthly compliance PDF reports. Improve dashboard UX. Launch Professional plan at ₹7k/month. Upsell existing 3 clients.
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot ph2">M6</div>
+      <div class="phase-body">
+        <div class="phase-title">Gujarat expansion <span class="badge b-blue">Scale</span></div>
+        <div class="phase-meta">Month 6 | Goal: 25 clients, ₹1.5L–2L MRR</div>
+        <div class="phase-desc">
+          Attend ICAI Ahmedabad chapter event. Partner with 2 Tally distributors in Gujarat. Start LinkedIn content (case studies, time saved). Build a simple landing page with WhatsApp demo. Ask every existing client for 1 referral.
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot ph3">M7–9</div>
+      <div class="phase-body">
+        <div class="phase-title">Tally integration + Enterprise plan <span class="badge b-blue">Product</span></div>
+        <div class="phase-meta">Months 7–9 | Goal: 50 clients, ₹3.5L MRR</div>
+        <div class="phase-desc">
+          Build Invoice OCR → TallyPrime pipeline (your biggest differentiator). Launch Enterprise plan at ₹15k/month. Migrate to official Meta WhatsApp API (Whatomate). Start reseller program — invite 3 trusted automation consultants. Build annual plan pricing.
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot ph4">M10–12</div>
+      <div class="phase-body">
+        <div class="phase-title">Pan-India launch <span class="badge b-amber">Growth</span></div>
+        <div class="phase-meta">Months 10–12 | Goal: 100+ clients, ₹7L+ MRR</div>
+        <div class="phase-desc">
+          SEO content targeting "CA firm automation India" keywords. YouTube channel with CA automation tutorials. Sponsor 1 national CA event. Consider raising a small angel round (₹30–50L) to hire 1 developer + 1 sales person. This is the inflection point where the business becomes fundable.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">Your personal role at each stage</div>
+    <table class="cmp">
+      <tr><th>Phase</th><th>Your focus</th><th>What you delegate/automate</th></tr>
+      <tr><td>Month 1–3</td><td>100% product building + onboarding clients personally</td><td>Nothing yet — do everything yourself</td></tr>
+      <tr><td>Month 4–6</td><td>60% product, 40% sales</td><td>WhatsApp support → build a help doc. Onboarding → create a video walkthrough</td></tr>
+      <tr><td>Month 7–12</td><td>40% product, 30% sales, 30% ops</td><td>Hire 1 part-time developer (freelancer) for feature work. Hire 1 sales intern from DAIICT</td></tr>
+      <tr><td>Month 12+</td><td>CEO role — strategy, partnerships, fundraising</td><td>Hire full-time developer. Hire a customer success person. Focus on growth</td></tr>
+    </table>
+
+    <div class="sec">The single most important thing</div>
+    <div class="card accent-green">
+      <div class="card-body" style="font-size:.95rem;line-height:1.85;">
+        <strong style="color:#00c896;">Talk to customers before you build.</strong> Before writing a single line of product code, have 10 conversations with CA firms. Ask: "What's the most annoying part of your day?" "How many hours does your staff spend on follow-ups?" "What software do you already pay for?" "Would you pay ₹5k/month for this?"<br><br>
+        The answers will tell you exactly what to build first. Every hour you spend in conversations saves you 10 hours of building the wrong thing. Your father's network gives you access to these conversations for free — use it before burning any engineering time.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

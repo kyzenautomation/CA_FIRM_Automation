@@ -1,0 +1,441 @@
+// Automations list, Docs vault, Analytics, Billing, Settings, Empty/Error
+function Automations({ go }) {
+  const rules = [
+    { name: 'GSTR reminder cascade', trig: 'Every 20th (GSTR-3B)', scope: '124 clients', runs: 2840, success: 98.2, on: true, type: 'compliance' },
+    { name: 'Document auto-collection', trig: 'T-5 before any deadline', scope: '148 clients', runs: 1602, success: 96.4, on: true, type: 'docs' },
+    { name: 'AI query responder', trig: 'On inbound WhatsApp msg', scope: 'All clients', runs: 418, success: 94.0, on: true, type: 'ai' },
+    { name: 'Filed → ARN confirmation', trig: 'Manual “Filed” marker', scope: 'All compliances', runs: 1214, success: 100, on: true, type: 'compliance' },
+    { name: 'Invoice follow-up (T+7, T+14, T+30)', trig: 'Invoice unpaid', scope: 'Billing module', runs: 112, success: 88.4, on: true, type: 'billing' },
+    { name: 'Birthday / anniversary wishes', trig: 'On client birthday', scope: '148 clients', runs: 9, success: 100, on: false, type: 'engage' },
+    { name: 'Bank statement → GST coding', trig: 'On statement upload', scope: 'Professional plan', runs: 2417, success: 91.2, on: true, type: 'ai' },
+  ];
+  return (
+    <>
+      <Topbar crumbs={['Updhyay Padia & Associates', 'Automations']} actions={<>
+        <button className="btn btn-secondary"><I.refresh size={13}/> Run history</button>
+        <button className="btn btn-primary"><I.plus size={13}/> New automation</button>
+      </>}/>
+      <div className="page">
+        <div className="page-header">
+          <div><div className="page-title">Automations</div><div className="page-subtitle">7 active rules · 8,612 runs this month · 47 hrs saved</div></div>
+        </div>
+        <div className="grid-3" style={{ marginBottom: 18 }}>
+          <StatCard label="Runs this month" value="8,612" trend={{ dir: 'up', v: '+12% vs Aug' }} spark={[30,45,38,52,62,75,82,90]} icon={<I.zap size={14}/>}/>
+          <StatCard label="Avg success rate" value="95.8%" trend={{ dir: 'up', v: '+0.4pp' }} spark={[88,91,92,90,94,93,95,96]} icon={<I.check size={14}/>}/>
+          <StatCard label="Hrs saved / wk" value="47.2" trend={{ dir: 'up', v: '≈ ₹14,160' }} spark={[12,18,20,24,28,32,38,42]} icon={<I.clock size={14}/>}/>
+        </div>
+        <div className="card">
+          <table className="table">
+            <thead><tr><th>Automation</th><th>Trigger</th><th>Scope</th><th>Runs (30d)</th><th>Success</th><th>Status</th><th style={{ width: 60 }}></th></tr></thead>
+            <tbody>
+              {rules.map(r => (
+                <tr key={r.name} style={{ cursor: 'pointer' }}>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'grid', placeItems: 'center' }}><I.bot size={15}/></div>
+                      <div style={{ fontWeight: 550, fontSize: 13 }}>{r.name}</div>
+                    </div>
+                  </td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r.trig}</td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r.scope}</td>
+                  <td className="mono" style={{ fontSize: 12, fontWeight: 550 }}>{r.runs.toLocaleString()}</td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="progress" style={{ width: 60 }}><div className="progress-fill" style={{ width: `${r.success}%`, background: r.success > 95 ? 'var(--success)' : r.success > 90 ? 'var(--primary)' : 'var(--warning)' }}/></div>
+                      <span className="mono" style={{ fontSize: 11.5 }}>{r.success}%</span>
+                    </div>
+                  </td>
+                  <td><span className={`toggle ${r.on ? 'on' : ''}`}/></td>
+                  <td><button className="icon-btn"><I.more size={14}/></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Docs({ go }) {
+  return (
+    <>
+      <Topbar crumbs={['Updhyay Padia & Associates', 'Document vault']} actions={<>
+        <button className="btn btn-secondary"><I.globe size={13}/> Synced to Google Drive</button>
+        <button className="btn btn-primary"><I.upload size={13}/> Upload</button>
+      </>}/>
+      <div className="page">
+        <div className="page-header">
+          <div><div className="page-title">Document vault</div><div className="page-subtitle">2,184 docs · 84 received today · 62 auto-validated · 3 flagged for review</div></div>
+          <div className="page-header-actions">
+            <div className="input-group" style={{ width: 240 }}><span className="prefix"><I.search size={13}/></span><input className="input" placeholder="Search"/></div>
+          </div>
+        </div>
+
+        <div className="tabs">
+          {['All docs', 'Pending review (3)', 'Auto-validated (62)', 'Flagged (3)', 'Awaiting client (28)'].map((t, i) => (
+            <div key={t} className={`tab ${i === 0 ? 'active' : ''}`}>{t}</div>
+          ))}
+        </div>
+
+        <div className="card">
+          <table className="table">
+            <thead><tr>
+              <th style={{ width: 28 }}><span className="check"/></th>
+              <th>Document</th><th>Client</th><th>Type</th><th>Period</th><th>Source</th><th>AI confidence</th><th>Status</th><th>Received</th>
+            </tr></thead>
+            <tbody>
+              {[
+                ['HDFC_Aug2025.pdf', 'Sharma Textiles', 'Bank statement', 'Aug 25', 'WhatsApp', 98, 'validated', '11:08 AM'],
+                ['Sales_Register_Aug.xlsx', 'Patel Pharma', 'Sales register', 'Aug 25', 'Email', 94, 'validated', '10:44 AM'],
+                ['GSTR1_Challan.pdf', 'Patel Pharma', 'GST challan', 'Aug 25', 'WhatsApp', 99, 'validated', '10:12 AM'],
+                ['Purchase_Inv_Batch2.zip', 'Modi Constr.', 'Purchase invoices', 'Aug 25', 'WhatsApp', 76, 'pending-review', '9:51 AM'],
+                ['bank_stmt_july.jpg', 'Rajkot Traders', 'Bank statement', 'Jul 25', 'WhatsApp', 62, 'flagged', '9:14 AM'],
+                ['PAN_copy.pdf', 'Shree Balaji', 'PAN card', '—', 'Client portal', 100, 'validated', 'Yesterday'],
+                ['Form16_FY24-25.pdf', 'Mehta Jewellers', 'Form 16', 'FY24-25', 'Email', 97, 'validated', 'Yesterday'],
+              ].map((r, i) => (
+                <tr key={i}>
+                  <td><span className="check"/></td>
+                  <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ width: 28, height: 28, borderRadius: 5, background: r[0].endsWith('.pdf') ? '#ef4444' : r[0].endsWith('.zip') ? '#64748b' : r[0].endsWith('.jpg') ? '#0ea5e9' : '#10b981', color: 'white', fontSize: 8, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{r[0].split('.').pop().toUpperCase()}</div>
+                    <span style={{ fontSize: 12.5, fontWeight: 500 }}>{r[0]}</span>
+                  </div></td>
+                  <td style={{ fontSize: 12.5 }}>{r[1]}</td>
+                  <td><span className="badge neutral">{r[2]}</span></td>
+                  <td className="mono" style={{ fontSize: 12 }}>{r[3]}</td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[4]}</td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div className="progress" style={{ width: 50 }}><div className="progress-fill" style={{ width: `${r[5]}%`, background: r[5] > 90 ? 'var(--success)' : r[5] > 75 ? 'var(--primary)' : 'var(--warning)' }}/></div>
+                      <span className="mono" style={{ fontSize: 11 }}>{r[5]}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    {r[6] === 'validated' && <span className="badge success"><I.check size={10}/> Validated</span>}
+                    {r[6] === 'pending-review' && <span className="badge warn">CA review</span>}
+                    {r[6] === 'flagged' && <span className="badge danger"><I.alert size={10}/> Flagged</span>}
+                  </td>
+                  <td style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>{r[7]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Analytics({ go }) {
+  return (
+    <>
+      <Topbar crumbs={['Updhyay Padia & Associates', 'Analytics']} actions={<>
+        <div className="segment"><button>Week</button><button className="on">Month</button><button>Quarter</button><button>Year</button></div>
+        <button className="btn btn-secondary"><I.download size={13}/> Export PDF</button>
+      </>}/>
+      <div className="page">
+        <div className="page-header">
+          <div><div className="page-title">Analytics & reports</div><div className="page-subtitle">September 2025 · auto-updated 2 min ago</div></div>
+        </div>
+        <div className="stat-grid">
+          <StatCard label="Compliance rate" value="98.4%" trend={{ dir: 'up', v: '+0.9pp' }} spark={[92,93,95,94,96,97,97,98]} icon={<I.check size={14}/>}/>
+          <StatCard label="Avg response time" value="11 min" trend={{ dir: 'up', v: '-4 min (AI)' }} spark={[28,25,22,20,18,15,13,11]} icon={<I.clock size={14}/>}/>
+          <StatCard label="MRR (your firm → clients)" value="₹18.2L" trend={{ dir: 'up', v: '+₹42k' }} spark={[14,15,16,16,17,17,18,18]} icon={<I.trending size={14}/>}/>
+          <StatCard label="Active automations" value="7/9" trend={{ dir: 'up', v: '2 off by choice' }} spark={[5,5,6,6,6,7,7,7]} icon={<I.zap size={14}/>}/>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 16 }}>
+          <div className="card">
+            <div className="card-header">
+              <div className="card-title">Filings throughput</div>
+              <div className="card-subtitle">Last 12 months · by compliance type</div>
+              <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, fontSize: 11.5 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: '#4338ca' }}/> GST</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: '#86198f' }}/> TDS</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: '#047857' }}/> ITR</span>
+              </div>
+            </div>
+            <div className="card-body">
+              <BarChart/>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-header">
+              <div className="card-title">AI resolution funnel</div>
+            </div>
+            <div className="card-body">
+              <Funnel steps={[
+                { label: 'Incoming queries (30d)', n: 1842, pct: 100 },
+                { label: 'AI auto-answered', n: 1614, pct: 87.6 },
+                { label: 'Client satisfied (no follow-up)', n: 1508, pct: 81.9 },
+                { label: 'Escalated to staff', n: 228, pct: 12.4 },
+              ]}/>
+            </div>
+          </div>
+
+          <div className="card" style={{ gridColumn: '1 / -1' }}>
+            <div className="card-header"><div className="card-title">Staff workload</div><div className="card-subtitle">Hours on repetitive work vs CA-level</div></div>
+            <div className="card-body">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+                {[
+                  { name: 'Mahesh Padia', role: 'Partner', ca: 34, rep: 4, avatar: 'c1' },
+                  { name: 'Priya Rajyaguru', role: 'Senior', ca: 32, rep: 8, avatar: 'c4' },
+                  { name: 'Smit Joshi', role: 'Article', ca: 18, rep: 22, avatar: 'c6' },
+                ].map(m => {
+                  const total = m.ca + m.rep;
+                  return (
+                    <div key={m.name} style={{ padding: 14, background: 'var(--bg)', borderRadius: 10, border: '1px solid var(--border)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                        <div className={`avatar md ${m.avatar}`}>{m.name.split(' ').map(w=>w[0]).join('')}</div>
+                        <div><div style={{ fontSize: 13, fontWeight: 550 }}>{m.name}</div><div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>{m.role}</div></div>
+                        <div className="mono" style={{ marginLeft: 'auto', fontSize: 11.5, color: 'var(--ink-3)' }}>{total}h</div>
+                      </div>
+                      <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
+                        <div style={{ width: `${m.ca/total*100}%`, background: 'var(--primary)' }}/>
+                        <div style={{ width: `${m.rep/total*100}%`, background: 'var(--warning)' }}/>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--ink-3)' }}>
+                        <span><span style={{ color: 'var(--primary)', fontWeight: 600 }}>●</span> CA-level {m.ca}h</span>
+                        <span><span style={{ color: 'var(--warning)', fontWeight: 600 }}>●</span> Repetitive {m.rep}h</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function BarChart() {
+  const months = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+  const data = months.map((_, i) => ({
+    gst: 80 + (i * 3) + (i === 6 ? 30 : 0),
+    tds: 30 + (i * 2),
+    itr: (i === 6 || i === 9 || i === 10) ? 140 : 20 + i,
+  }));
+  const max = Math.max(...data.map(d => d.gst + d.tds + d.itr));
+  return (
+    <div style={{ height: 220, display: 'flex', alignItems: 'flex-end', gap: 8, padding: '10px 0 20px' }}>
+      {data.map((d, i) => {
+        const tot = d.gst + d.tds + d.itr;
+        const h = (tot / max) * 180;
+        return (
+          <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ width: '60%', height: h, display: 'flex', flexDirection: 'column-reverse', borderRadius: '4px 4px 0 0', overflow: 'hidden' }}>
+              <div style={{ background: '#4338ca', height: `${d.gst/tot*100}%` }}/>
+              <div style={{ background: '#86198f', height: `${d.tds/tot*100}%` }}/>
+              <div style={{ background: '#047857', height: `${d.itr/tot*100}%` }}/>
+            </div>
+            <div style={{ fontSize: 10.5, color: 'var(--ink-4)', marginTop: 6 }}>{months[i]}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Funnel({ steps }) {
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      {steps.map((s, i) => (
+        <div key={i}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 4 }}>
+            <span>{s.label}</span>
+            <span className="mono" style={{ fontWeight: 600 }}>{s.n.toLocaleString()} <span className="muted-2" style={{ fontWeight: 400 }}>({s.pct}%)</span></span>
+          </div>
+          <div style={{ height: 10, background: 'var(--surface)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${s.pct}%`, background: `linear-gradient(90deg, var(--primary), var(--primary-2))` }}/>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Billing({ go }) {
+  return (
+    <>
+      <Topbar crumbs={['Updhyay Padia & Associates', 'Billing']} actions={<>
+        <button className="btn btn-secondary"><I.download size={13}/> Export</button>
+        <button className="btn btn-primary"><I.plus size={13}/> New invoice</button>
+      </>}/>
+      <div className="page">
+        <div className="page-header">
+          <div><div className="page-title">Billing</div><div className="page-subtitle">₹18.2L outstanding · 4 invoices overdue · Razorpay connected</div></div>
+        </div>
+        <div className="stat-grid">
+          <StatCard label="Collected this month" value="₹14.6L" trend={{ dir: 'up', v: '+₹1.8L' }} spark={[60,70,85,90,110,120,140,146]} icon={<I.check size={14}/>}/>
+          <StatCard label="Outstanding" value="₹3.6L" trend={{ dir: 'down', v: '-₹40k' }} spark={[50,48,46,44,42,40,38,36]} icon={<I.clock size={14}/>}/>
+          <StatCard label="Overdue (&gt;30 days)" value="₹68k" trend={{ dir: 'up', v: 'auto follow-ups ON' }} spark={[20,25,30,35,40,50,60,68]} icon={<I.alert size={14}/>}/>
+          <StatCard label="Avg days to pay" value="6.2" unit="d" trend={{ dir: 'up', v: '-2.1 days' }} spark={[12,11,10,9,8,7,7,6]} icon={<I.trending size={14}/>}/>
+        </div>
+        <div className="card">
+          <div className="card-header"><div className="card-title">Invoices</div>
+            <div className="tabs" style={{ borderBottom: 'none', marginBottom: 0, marginLeft: 20 }}>
+              {['All', 'Paid', 'Sent', 'Overdue', 'Draft'].map((t, i) => (
+                <div key={t} className={`tab ${i === 0 ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: 12 }}>{t}</div>
+              ))}
+            </div>
+          </div>
+          <table className="table">
+            <thead><tr><th>Invoice</th><th>Client</th><th>Issued</th><th>Due</th><th>Amount</th><th>Razorpay</th><th>Status</th></tr></thead>
+            <tbody>
+              {[
+                ['KYZ-0451', 'Shree Balaji Industries', '01 Sep', '15 Sep', '₹28,000', 'link sent · opened 4×', 'overdue', 12],
+                ['KYZ-0450', 'Modi Construction', '01 Sep', '15 Sep', '₹22,000', 'link sent · opened 2×', 'overdue', 2],
+                ['KYZ-0449', 'Sharma Textiles', '01 Sep', '15 Sep', '₹12,000', 'paid', 'paid', 0],
+                ['KYZ-0448', 'Patel Pharmaceuticals', '01 Sep', '15 Sep', '₹12,000', 'paid · UPI', 'paid', 0],
+                ['KYZ-0447', 'Mehta Jewellers', '01 Sep', '15 Sep', '₹18,000', 'paid · NetBanking', 'paid', 0],
+                ['KYZ-0446', 'Rajkot Traders', '01 Sep', '15 Sep', '₹8,000', 'link sent', 'sent', 0],
+                ['KYZ-0445', 'Vora Logistics', '16 Aug', '31 Aug', '₹14,000', 'follow-up T+14 sent', 'overdue', 17],
+              ].map((r, i) => (
+                <tr key={i}>
+                  <td className="mono" style={{ fontSize: 12, fontWeight: 550 }}>{r[0]}</td>
+                  <td style={{ fontSize: 13 }}>{r[1]}</td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[2]}</td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[3]}</td>
+                  <td className="mono" style={{ fontWeight: 600 }}>{r[4]}</td>
+                  <td style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>{r[5]}</td>
+                  <td>
+                    {r[6] === 'paid' && <span className="badge success"><I.check size={10}/> Paid</span>}
+                    {r[6] === 'sent' && <span className="badge info">Sent</span>}
+                    {r[6] === 'overdue' && <span className="badge danger"><I.alert size={10}/> {r[7]}d overdue</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Settings({ go }) {
+  const [tab, setTab] = React.useState('firm');
+  return (
+    <>
+      <Topbar crumbs={['Updhyay Padia & Associates', 'Settings']}/>
+      <div className="page">
+        <div className="page-header"><div><div className="page-title">Settings</div><div className="page-subtitle">Workspace, team, integrations & plan</div></div></div>
+        <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 24 }}>
+          <div className="col" style={{ gap: 2 }}>
+            {[
+              ['firm', 'Firm profile', <I.building size={14}/>],
+              ['team', 'Team & roles', <I.users size={14}/>],
+              ['integrations', 'Integrations', <I.link size={14}/>],
+              ['whatsapp', 'WhatsApp', <I.whatsapp size={14}/>],
+              ['templates', 'Message templates', <I.chat size={14}/>],
+              ['ai', 'AI & data', <I.sparkles size={14}/>],
+              ['billing', 'Plan & billing', <I.tag size={14}/>],
+              ['security', 'Security', <I.lock size={14}/>],
+            ].map(([id, label, ic]) => (
+              <div key={id} className={`sb-item ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)} style={{ fontSize: 13 }}>
+                {ic} {label}
+              </div>
+            ))}
+          </div>
+          <div className="card">
+            {tab === 'firm' && <div className="card-body">
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Firm profile</div>
+              <div className="col" style={{ gap: 14 }}>
+                <div className="grid-2">
+                  <div className="field"><label>Firm name</label><input className="input" defaultValue="Updhyay Padia & Associates"/></div>
+                  <div className="field"><label>ICAI FRN</label><input className="input mono" defaultValue="118824W"/></div>
+                </div>
+                <div className="grid-2">
+                  <div className="field"><label>GSTIN</label><input className="input mono" defaultValue="24AABCM2234K1ZX"/></div>
+                  <div className="field"><label>PAN</label><input className="input mono" defaultValue="AABCM2234K"/></div>
+                </div>
+                <div className="field"><label>Address</label><textarea className="textarea" defaultValue="204, Crystal Plaza, Opp. Race Course, Rajkot 360001, Gujarat"/></div>
+                <div className="field"><label>Logo</label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--surface)', border: '1px dashed var(--border-strong)', display: 'grid', placeItems: 'center', color: 'var(--ink-4)', fontWeight: 700 }}>M&A</div>
+                    <button className="btn btn-secondary sm"><I.upload size={12}/> Upload</button>
+                  </div>
+                </div>
+              </div>
+            </div>}
+            {tab === 'team' && <div className="card-body">
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Team members</div>
+              <table className="table">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Clients assigned</th><th>Last active</th></tr></thead>
+                <tbody>
+                  {[
+                    ['Mahesh Padia', 'mahesh@updhyaypadia.in', 'Partner · Admin', 148, '2m ago', 'c1'],
+                    ['Priya Rajyaguru', 'priya@updhyaypadia.in', 'Senior CA', 72, '14m ago', 'c4'],
+                    ['Smit Joshi', 'smit@updhyaypadia.in', 'Article Clerk', 34, '1h ago', 'c6'],
+                    ['Nisha Kabra', 'nisha@updhyaypadia.in', 'Accountant', 22, 'Yesterday', 'c5'],
+                  ].map((r, i) => (
+                    <tr key={i}>
+                      <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className={`avatar sm ${r[5]}`}>{r[0].split(' ').map(w=>w[0]).join('')}</div>{r[0]}</div></td>
+                      <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[1]}</td>
+                      <td><span className="badge primary">{r[2]}</span></td>
+                      <td className="mono">{r[3]}</td>
+                      <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[4]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button className="btn btn-primary sm" style={{ marginTop: 14 }}><I.plus size={12}/> Invite member</button>
+            </div>}
+            {tab === 'integrations' && <div className="card-body">
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Integrations</div>
+              <div className="col" style={{ gap: 10 }}>
+                {[
+                  ['TallyPrime', 'Sync client masters, push vouchers', true, '#dc2626'],
+                  ['Google Drive', 'Document storage', true, '#0ea5e9'],
+                  ['Razorpay', 'Invoice payment links', true, '#0d47a1'],
+                  ['GST Portal (via API)', 'ARN fetch & filing status', true, '#4338ca'],
+                  ['ClearTax', 'ITR filing handoff', false, '#059669'],
+                  ['Zoho Books', 'Bookkeeping sync', false, '#ea580c'],
+                ].map(([n, d, on, c]) => (
+                  <div key={n} style={{ display: 'flex', alignItems: 'center', padding: 12, border: '1px solid var(--border)', borderRadius: 10, gap: 12 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 8, background: c, color: 'white', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 }}>{n[0]}</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 13, fontWeight: 550 }}>{n}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>{d}</div>
+                    </div>
+                    {on ? <span className="badge success"><I.check size={10}/> Connected</span> : <button className="btn btn-secondary sm">Connect</button>}
+                  </div>
+                ))}
+              </div>
+            </div>}
+            {tab === 'whatsapp' && <div className="card-body">
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>WhatsApp connection</div>
+              <div style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 16 }}>Your clients message this number; Kyzen handles the replies.</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 14, background: 'var(--success-soft)', border: '1px solid var(--success)', borderRadius: 10 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--wa)', display: 'grid', placeItems: 'center', color: 'white' }}><I.whatsapp size={20}/></div>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>+91 98252 44100 · Connected</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>Evolution API · last heartbeat 8 sec ago · 18,402 messages this month</div>
+                </div>
+                <button className="btn btn-secondary sm" style={{ marginLeft: 'auto' }}>Disconnect</button>
+              </div>
+            </div>}
+            {tab !== 'firm' && tab !== 'team' && tab !== 'integrations' && tab !== 'whatsapp' && (
+              <div className="card-body"><EmptyState title={`${tab[0].toUpperCase()+tab.slice(1)} settings`} desc="Configure this section — coming in the next prototype iteration."/></div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function EmptyState({ title, desc, icon }) {
+  return (
+    <div className="empty">
+      <div className="empty-icon">{icon || <I.inbox size={22}/>}</div>
+      <div className="empty-title">{title}</div>
+      <div className="empty-desc">{desc}</div>
+    </div>
+  );
+}
+
+Object.assign(window, { Automations, Docs, Analytics, Billing, Settings, EmptyState });

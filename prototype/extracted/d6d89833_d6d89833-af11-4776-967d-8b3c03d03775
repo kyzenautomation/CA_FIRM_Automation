@@ -1,0 +1,256 @@
+// WhatsApp Inbox + Conversation view
+function WhatsAppInbox({ go }) {
+  const [activeChat, setActiveChat] = React.useState('w2');
+  const [showAutomation, setShowAutomation] = React.useState(false);
+  const chat = DATA.conversations.find(c => c.id === activeChat);
+
+  return (
+    <>
+      <Topbar
+        crumbs={['Updhyay Padia & Associates', 'WhatsApp inbox']}
+        actions={
+          <>
+            <span className="badge success"><span className="b-dot"/> Connected · +91 98252 44100</span>
+            <button className="btn btn-secondary" onClick={() => setShowAutomation(true)}><I.bot size={13}/> Automations</button>
+          </>
+        }
+      />
+      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '300px 1fr 280px', minHeight: 0, overflow: 'hidden' }}>
+        {/* Chat list */}
+        <div style={{ borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--bg-elev)' }}>
+          <div style={{ padding: 12, borderBottom: '1px solid var(--border)' }}>
+            <div className="input-group">
+              <span className="prefix"><I.search size={13}/></span>
+              <input className="input" placeholder="Search chats"/>
+            </div>
+            <div style={{ display: 'flex', gap: 4, marginTop: 10 }}>
+              {['All', 'Unread', 'Bot', 'Escalated', 'Broadcasts'].map((t, i) => (
+                <span key={t} className={`badge ${i === 0 ? 'primary' : 'neutral'}`} style={{ cursor: 'pointer' }}>{t}</span>
+              ))}
+            </div>
+          </div>
+          <div style={{ overflowY: 'auto', flex: 1 }}>
+            {DATA.conversations.map(c => (
+              <div key={c.id} className={`wa-chatlist-row ${activeChat === c.id ? 'active' : ''}`} onClick={() => setActiveChat(c.id)}>
+                <div className={`avatar ${c.avatar}`}>{c.client.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 13, fontWeight: 550, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.client}</span>
+                    <span style={{ fontSize: 10.5, color: 'var(--ink-4)' }}>{c.time}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-4)', marginBottom: 2 }}>{c.firm}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 12, color: 'var(--ink-3)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {c.bot && <I.bot size={10} style={{ color: 'var(--primary)', marginRight: 3 }}/>}
+                      {c.last}
+                    </span>
+                    {c.unread > 0 && <span style={{ background: 'var(--wa)', color: 'white', fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 10 }}>{c.unread}</span>}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Conversation */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, background: '#efeae2', position: 'relative' }}>
+          <div style={{
+            position: 'absolute', inset: 0,
+            backgroundImage: 'radial-gradient(circle, rgba(0,0,0,.04) 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+            pointerEvents: 'none'
+          }}/>
+          <div style={{ padding: '10px 16px', background: 'var(--bg-elev)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10, position: 'relative', zIndex: 1 }}>
+            <div className={`avatar md ${chat.avatar}`}>{chat.client.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 600 }}>{chat.client}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>{chat.firm} · {chat.phone || '+91 98250 12345'}</div>
+            </div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button className="icon-btn"><I.phone size={15}/></button>
+              <button className="icon-btn"><I.search size={15}/></button>
+              <button className="icon-btn"><I.more size={15}/></button>
+            </div>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 8, position: 'relative', zIndex: 1 }}>
+            <div style={{ textAlign: 'center', margin: '4px 0 10px' }}>
+              <span style={{ background: '#d9ebf7', color: '#365b79', fontSize: 11.5, padding: '4px 10px', borderRadius: 8 }}>TODAY · 17 Sep 2025</span>
+            </div>
+            {DATA.messages.map((m, i) => (
+              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: m.from === 'in' ? 'flex-end' : 'flex-start' }}>
+                {m.bot && <div style={{ fontSize: 10, color: 'var(--primary)', fontWeight: 600, marginBottom: 3, marginRight: 4, display: 'flex', alignItems: 'center', gap: 4 }}><I.bot size={10}/> Kyzen Bot (auto)</div>}
+                <div className={`wa-bubble ${m.from}`}>
+                  {m.doc && (
+                    <div style={{ background: '#f5f6f6', borderRadius: 6, padding: 8, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ width: 32, height: 32, background: '#ef4444', borderRadius: 5, display: 'grid', placeItems: 'center', color: 'white', fontSize: 9, fontWeight: 700 }}>PDF</div>
+                      <div style={{ fontSize: 12 }}>
+                        <div style={{ fontWeight: 550 }}>{m.doc}</div>
+                        <div style={{ color: '#667781', fontSize: 11 }}>2 pages · 284 KB</div>
+                      </div>
+                    </div>
+                  )}
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div>
+                  <span className="wa-time">{m.time}{m.from === 'in' && <span className="tick">✓✓</span>}</span>
+                </div>
+              </div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ fontSize: 11, color: '#667781', fontStyle: 'italic' }}>Kyzen bot is typing…</div>
+            </div>
+          </div>
+
+          <div style={{ padding: 10, background: 'var(--bg-elev)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, position: 'relative', zIndex: 1 }}>
+            <button className="icon-btn"><I.paperclip size={16}/></button>
+            <input className="input" placeholder="Type a message or use / for quick replies…" style={{ flex: 1 }}/>
+            <button className="icon-btn"><I.sparkles size={16} style={{ color: 'var(--primary)' }}/></button>
+            <button className="btn btn-wa"><I.send size={13}/></button>
+          </div>
+        </div>
+
+        {/* Context panel */}
+        <div style={{ borderLeft: '1px solid var(--border)', overflowY: 'auto', padding: 16, background: 'var(--bg-elev)' }}>
+          <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Client context</div>
+          <div style={{ fontSize: 13, fontWeight: 550 }}>Sharma Textiles Pvt Ltd</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink-4)', marginBottom: 12 }}>Private Limited · ₹4.2 Cr turnover</div>
+
+          <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Active workflow</div>
+          <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: 12, marginBottom: 14 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 550, marginBottom: 3 }}>📋 GSTR-3B · Aug 2025</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', marginBottom: 8 }}>Due 20 Sep · 3 days</div>
+            <div style={{ fontSize: 11 }}>
+              <DocStatus name="Sales register" ok />
+              <DocStatus name="Purchase register" ok />
+              <DocStatus name="HDFC bank stmt" ok />
+              <DocStatus name="ICICI bank stmt" />
+            </div>
+          </div>
+
+          <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>AI suggestions</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+            {[
+              "Ask for ICICI Aug statement",
+              "Confirm sales number ₹18.4L matches books",
+              "Remind about PF payment due 15 Sep",
+            ].map((s, i) => (
+              <div key={i} style={{ padding: '8px 10px', background: 'var(--primary-soft)', borderRadius: 8, fontSize: 11.5, color: 'var(--primary-ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <I.sparkles size={11}/> {s}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Quick actions</div>
+          <QuickAction ic={<I.doc size={13}/>} label="Request specific document" />
+          <QuickAction ic={<I.check size={13}/>} label="Mark filing done → send ARN" />
+          <QuickAction ic={<I.flag size={13}/>} label="Escalate to senior CA" />
+          <QuickAction ic={<I.bot size={13}/>} label="Hand back to AI" />
+        </div>
+      </div>
+
+      {showAutomation && <AutomationModal close={() => setShowAutomation(false)} />}
+    </>
+  );
+}
+
+function DocStatus({ name, ok }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '3px 0' }}>
+      <span style={{ color: ok ? 'var(--ink-2)' : 'var(--ink-4)' }}>{name}</span>
+      {ok ? <I.check size={11} style={{ color: 'var(--success)' }}/> : <span style={{ color: 'var(--warning)', fontSize: 10, fontWeight: 600 }}>PENDING</span>}
+    </div>
+  );
+}
+
+function QuickAction({ ic, label }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px', borderRadius: 7, fontSize: 12, cursor: 'pointer', color: 'var(--ink-2)' }}
+         onMouseEnter={e => e.currentTarget.style.background = 'var(--surface)'}
+         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+      <span style={{ color: 'var(--ink-4)' }}>{ic}</span>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function AutomationModal({ close }) {
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <div className="modal xl" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <div className="modal-title">GSTR reminder cascade</div>
+            <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>Runs for every client with GST service · 124 clients scoped</div>
+          </div>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+            <span className="badge success"><span className="b-dot"/> Active</span>
+            <button className="icon-btn" onClick={close}><I.x size={16}/></button>
+          </div>
+        </div>
+        <div className="modal-body">
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 10, alignItems: 'stretch' }}>
+            <FlowNode kind="trigger" title="GSTR-3B deadline" desc="Every month · 20th" />
+            <FlowArrow label="T-5 days" />
+            <FlowNode kind="action" title="Request docs" desc="Sales, Purchase, Bank statements" />
+          </div>
+          <FlowConnector />
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 10 }}>
+            <FlowNode kind="wait" title="Wait for reply" desc="72 hours · WhatsApp" />
+            <FlowArrow label="if received" cond />
+            <FlowNode kind="action" title="AI validate docs" desc="Claude Vision · schema check" />
+          </div>
+          <FlowConnector />
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 10 }}>
+            <FlowNode kind="branch" title="Validation" desc="Auto-branch by result" />
+            <FlowArrow label="if issues" warn />
+            <FlowNode kind="action" title="Ask client to re-send" desc="Specific error from AI" />
+          </div>
+          <FlowConnector />
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 10 }}>
+            <FlowNode kind="action" title="T-3, T-1 reminders" desc="Templated · personalised" />
+            <FlowArrow label="on file" success />
+            <FlowNode kind="end" title="Send ARN + confirmation" desc="Auto-generated PDF" />
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-ghost">Duplicate</button>
+          <button className="btn btn-ghost">View run history</button>
+          <button className="btn btn-primary">Edit flow</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FlowNode({ kind, title, desc }) {
+  const map = {
+    trigger: { bg: '#fef3c7', br: '#b45309', ic: <I.zap size={14}/>, lbl: 'TRIGGER' },
+    action: { bg: '#eef0ff', br: '#4338ca', ic: <I.send size={14}/>, lbl: 'ACTION' },
+    wait: { bg: '#f4f3ee', br: '#5a6070', ic: <I.clock size={14}/>, lbl: 'WAIT' },
+    branch: { bg: '#fdf4ff', br: '#86198f', ic: <I.filter size={14}/>, lbl: 'BRANCH' },
+    end: { bg: '#ecfdf5', br: '#047857', ic: <I.check size={14}/>, lbl: 'END' },
+  };
+  const s = map[kind];
+  return (
+    <div style={{ background: s.bg, border: `1.5px solid ${s.br}`, borderRadius: 10, padding: '10px 14px', minWidth: 200 }}>
+      <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', color: s.br, display: 'flex', alignItems: 'center', gap: 4 }}>{s.ic} {s.lbl}</div>
+      <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>{title}</div>
+      <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>{desc}</div>
+    </div>
+  );
+}
+
+function FlowArrow({ label, cond, warn, success }) {
+  const color = warn ? 'var(--warning)' : success ? 'var(--success)' : cond ? 'var(--primary)' : 'var(--ink-4)';
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color, fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <div>{label}</div>
+      <svg width="60" height="10" style={{ marginTop: 2 }}><path d="M0 5 H52 M48 1 L56 5 L48 9" stroke={color} fill="none" strokeWidth="1.5" strokeLinecap="round"/></svg>
+    </div>
+  );
+}
+
+function FlowConnector() {
+  return <div style={{ width: 2, height: 14, background: 'var(--border-strong)', margin: '4px auto' }}/>;
+}
+
+Object.assign(window, { WhatsAppInbox });

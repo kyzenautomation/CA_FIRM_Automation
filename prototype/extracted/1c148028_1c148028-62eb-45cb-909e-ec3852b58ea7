@@ -1,0 +1,385 @@
+// Clients list + detail + Add modal
+function Clients({ go, setState }) {
+  const [selected, setSelected] = React.useState(null);
+  const [showAdd, setShowAdd] = React.useState(false);
+  const [filter, setFilter] = React.useState('all');
+
+  const list = DATA.clients.filter(c => filter === 'all' || c.status === filter);
+
+  return (
+    <>
+      <Topbar
+        crumbs={['Updhyay Padia & Associates', 'Clients']}
+        actions={
+          <>
+            <button className="btn btn-secondary"><I.upload size={14}/> Import CSV</button>
+            <button className="btn btn-primary" onClick={() => setShowAdd(true)}><I.plus size={14}/> Add client</button>
+          </>
+        }
+      />
+      <div className="page">
+        <div className="page-header">
+          <div>
+            <div className="page-title">Clients</div>
+            <div className="page-subtitle">148 active · 4 onboarded this month · 2 synced from Tally today</div>
+          </div>
+          <div className="page-header-actions">
+            <div className="input-group" style={{ width: 260 }}>
+              <span className="prefix"><I.search size={13}/></span>
+              <input className="input" placeholder="Search name, PAN, GSTIN…" />
+            </div>
+            <button className="btn btn-secondary"><I.filter size={13}/> Filters</button>
+          </div>
+        </div>
+
+        <div className="tabs">
+          {[
+            ['all', 'All clients', 148], ['active', 'Active', 142], ['attention', 'Needs attention', 4],
+            ['inactive', 'Inactive', 2], ['onboarding', 'Onboarding', 3]
+          ].map(([id, label, n]) => (
+            <div key={id} className={`tab ${filter === id ? 'active' : ''}`} onClick={() => setFilter(id)}>
+              {label} <span className="muted-2" style={{ marginLeft: 4, fontSize: 11.5 }}>{n}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <table className="table">
+            <thead>
+              <tr>
+                <th style={{ width: 32 }}><span className="check" /></th>
+                <th>Client</th>
+                <th>Entity</th>
+                <th>GSTIN / PAN</th>
+                <th>Services</th>
+                <th>Docs this month</th>
+                <th>Last activity</th>
+                <th>Status</th>
+                <th style={{ width: 40 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map(c => (
+                <tr key={c.id} onClick={() => setSelected(c)} style={{ cursor: 'pointer' }}>
+                  <td><span className="check" /></td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div className={`avatar md ${c.avatar}`}>{c.name.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+                      <div>
+                        <div style={{ fontWeight: 550, fontSize: 13 }}>{c.name}</div>
+                        <div style={{ color: 'var(--ink-4)', fontSize: 11.5 }}>{c.contact} · {c.phone}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span className="badge neutral" style={{ fontSize: 10.5 }}>{c.type}</span></td>
+                  <td>
+                    <div className="mono" style={{ fontSize: 11.5 }}>{c.gstin}</div>
+                    <div className="mono" style={{ fontSize: 11, color: 'var(--ink-4)' }}>{c.pan}</div>
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxWidth: 140 }}>
+                      {c.services.slice(0, 3).map(s => <span key={s} className="badge primary" style={{ fontSize: 10 }}>{s}</span>)}
+                    </div>
+                  </td>
+                  <td className="mono" style={{ fontSize: 12 }}>
+                    <span style={{ fontWeight: 550 }}>{c.docs}</span> <span className="muted-2">received</span>
+                    {c.pending > 0 && <span style={{ color: 'var(--warning)', marginLeft: 6 }}>· {c.pending} pending</span>}
+                  </td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{['2m', '14m', '38m', '1h', '2h', '3h', 'Yesterday', '2 days ago'][list.indexOf(c) % 8]}</td>
+                  <td>
+                    {c.status === 'active' && <span className="badge success"><span className="b-dot"/> Active</span>}
+                    {c.status === 'attention' && <span className="badge warn"><span className="b-dot"/> Attention</span>}
+                    {c.status === 'inactive' && <span className="badge neutral"><span className="b-dot"/> Inactive</span>}
+                  </td>
+                  <td><button className="icon-btn"><I.more size={14}/></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--ink-3)' }}>
+            <span>Showing 1–{list.length} of 148</span>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button className="btn btn-ghost sm" disabled><I.chevL size={12}/></button>
+              <button className="btn btn-ghost sm" style={{ background: 'var(--primary-soft)', color: 'var(--primary-ink)' }}>1</button>
+              <button className="btn btn-ghost sm">2</button>
+              <button className="btn btn-ghost sm">3</button>
+              <button className="btn btn-ghost sm">…</button>
+              <button className="btn btn-ghost sm">19</button>
+              <button className="btn btn-ghost sm"><I.chevR size={12}/></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {selected && <ClientDetail client={selected} close={() => setSelected(null)} go={go} />}
+      {showAdd && <AddClientModal close={() => setShowAdd(false)} />}
+    </>
+  );
+}
+
+function ClientDetail({ client, close, go }) {
+  const [tab, setTab] = React.useState('overview');
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <div className="modal xl" onClick={e => e.stopPropagation()} style={{ height: 680 }}>
+        <div className="modal-header" style={{ gap: 14, padding: '16px 22px' }}>
+          <div className={`avatar lg ${client.avatar}`}>{client.name.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+          <div>
+            <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em' }}>{client.name}</div>
+            <div style={{ fontSize: 12, color: 'var(--ink-3)', display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span>{client.type}</span>
+              <span className="mono">·</span>
+              <span className="mono">{client.gstin}</span>
+              <span className="mono">·</span>
+              <span>Onboarded {client.onboarded}</span>
+            </div>
+          </div>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+            <button className="btn btn-secondary sm"><I.chat size={13}/> Open chat</button>
+            <button className="btn btn-secondary sm"><I.edit size={13}/> Edit</button>
+            <button className="icon-btn" onClick={close}><I.x size={16}/></button>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', flex: 1, minHeight: 0 }}>
+          <div style={{ padding: '14px 22px 22px', overflowY: 'auto' }}>
+            <div className="tabs" style={{ marginBottom: 16 }}>
+              {['overview', 'documents', 'compliance', 'messages', 'billing'].map(t => (
+                <div key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)} style={{ textTransform: 'capitalize' }}>{t}</div>
+              ))}
+            </div>
+
+            {tab === 'overview' && (
+              <div className="col" style={{ gap: 14 }}>
+                <div className="grid-3">
+                  <MiniStat label="Annual turnover" val={client.turnover} />
+                  <MiniStat label="Docs received" val={client.docs} />
+                  <MiniStat label="Open tasks" val={client.pending} warn={client.pending > 0} />
+                </div>
+
+                <div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Workflow status</div>
+                  <div style={{ background: 'var(--bg-elev)', border: '1px solid var(--border)', borderRadius: 10, padding: 16 }}>
+                    <WorkflowSteps steps={[
+                      { label: 'Documents requested', done: true, time: '15 Sep · 9:00 AM', auto: true },
+                      { label: 'Documents received', done: true, time: '16 Sep · 11:08 AM', detail: '3 of 4 docs' },
+                      { label: 'AI validation', done: true, time: '16 Sep · 11:09 AM', auto: true, detail: '3 ✓ · 0 issues' },
+                      { label: 'CA review', current: true, time: 'In progress', detail: 'Assigned: Aditya M.' },
+                      { label: 'Filed on portal', done: false, time: 'Due 20 Sep' },
+                      { label: 'Client confirmation', done: false, time: 'Auto on file' },
+                    ]} />
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Services engaged</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {client.services.map(s => <span key={s} className="badge primary">{s}</span>)}
+                    <span className="badge neutral" style={{ cursor: 'pointer' }}><I.plus size={10}/> Add service</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === 'documents' && (
+              <div>
+                <table className="table">
+                  <thead><tr><th>Document</th><th>FY / Period</th><th>Received</th><th>Status</th><th>Drive</th></tr></thead>
+                  <tbody>
+                    {[
+                      ['Sales register', 'Aug 2025', '14 Sep', 'validated'],
+                      ['Purchase register', 'Aug 2025', '14 Sep', 'validated'],
+                      ['Bank statement · HDFC', 'Aug 2025', '16 Sep', 'validated'],
+                      ['Bank statement · ICICI', 'Aug 2025', '—', 'pending'],
+                      ['GST challan', 'Aug 2025', '—', 'awaiting-filing'],
+                    ].map((r, i) => (
+                      <tr key={i}>
+                        <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><I.doc size={14}/> {r[0]}</div></td>
+                        <td className="mono" style={{ fontSize: 12 }}>{r[1]}</td>
+                        <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[2]}</td>
+                        <td>
+                          {r[3] === 'validated' && <span className="badge success"><I.check size={10}/> Validated</span>}
+                          {r[3] === 'pending' && <span className="badge warn">Pending</span>}
+                          {r[3] === 'awaiting-filing' && <span className="badge info">Awaiting filing</span>}
+                        </td>
+                        <td>{r[3] === 'validated' ? <a style={{ color: 'var(--primary)', fontSize: 12 }}><I.external size={11}/> Open</a> : <span style={{ color: 'var(--ink-4)', fontSize: 12 }}>—</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {tab === 'compliance' && (
+              <div className="col" style={{ gap: 10 }}>
+                {[
+                  ['GSTR-1', 'Aug 2025', '11 Sep 2025', 'filed', 'AA240925111987K'],
+                  ['GSTR-3B', 'Aug 2025', '20 Sep 2025', 'in-progress', ''],
+                  ['TDS Q2', 'Jul–Sep 2025', '31 Oct 2025', 'upcoming', ''],
+                  ['Advance Tax', 'Q2 FY26', '15 Sep 2025', 'filed', 'ACK 4421876531'],
+                ].map((r, i) => (
+                  <div key={i} className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, minWidth: 100 }}>{r[0]}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ink-3)', minWidth: 120 }}>{r[1]}</div>
+                    <div className="mono" style={{ fontSize: 12, minWidth: 100 }}>{r[2]}</div>
+                    <div style={{ flex: 1 }}>
+                      {r[3] === 'filed' && <><span className="badge success"><I.check size={10}/> Filed</span><span className="mono" style={{ fontSize: 11, marginLeft: 10, color: 'var(--ink-4)' }}>{r[4]}</span></>}
+                      {r[3] === 'in-progress' && <span className="badge warn">In progress</span>}
+                      {r[3] === 'upcoming' && <span className="badge info">Upcoming</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'messages' && (
+              <div style={{ color: 'var(--ink-3)', fontSize: 12.5 }}>Opens in WhatsApp Inbox. 84 messages this month · 6 AI answered · 2 escalated.</div>
+            )}
+            {tab === 'billing' && (
+              <div>
+                <table className="table">
+                  <thead><tr><th>Invoice</th><th>Period</th><th>Amount</th><th>Status</th><th>Paid on</th></tr></thead>
+                  <tbody>
+                    {[
+                      ['KYZ-0412', 'Aug 2025', '₹12,000', 'paid', '05 Sep'],
+                      ['KYZ-0389', 'Jul 2025', '₹12,000', 'paid', '08 Aug'],
+                      ['KYZ-0366', 'Jun 2025', '₹12,000', 'paid', '04 Jul'],
+                      ['KYZ-0341', 'May 2025', '₹18,000', 'paid', '11 Jun'],
+                    ].map((r, i) => (
+                      <tr key={i}>
+                        <td className="mono" style={{ fontSize: 12 }}>{r[0]}</td>
+                        <td style={{ fontSize: 12 }}>{r[1]}</td>
+                        <td className="mono" style={{ fontWeight: 600 }}>{r[2]}</td>
+                        <td><span className="badge success"><I.check size={10}/> Paid</span></td>
+                        <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[4]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div style={{ borderLeft: '1px solid var(--border)', padding: 18, background: 'var(--bg)', overflowY: 'auto' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Primary contact</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+              <div className={`avatar md ${client.avatar}`}>{client.contact.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 550 }}>{client.contact}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>Director</div>
+              </div>
+            </div>
+            <Row ic={<I.phone size={12}/>} k="Phone" v={client.phone} />
+            <Row ic={<I.whatsapp size={12}/>} k="WhatsApp" v="Verified" success />
+            <Row ic={<I.mail size={12}/>} k="Email" v="rakesh@sharmatex.in" />
+            <hr className="div"/>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Firm details</div>
+            <Row k="PAN" v={client.pan} mono />
+            <Row k="GSTIN" v={client.gstin} mono />
+            <Row k="Turnover" v={client.turnover} />
+            <Row k="Plan" v="Professional · ₹12k/mo" />
+            <Row k="Next billing" v="01 Oct 2025" />
+            <hr className="div"/>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Assigned team</div>
+            <div style={{ display: 'flex', gap: -6, marginBottom: 12 }}>
+              <div className="avatar sm c1" style={{ border: '2px solid white' }}>AM</div>
+              <div className="avatar sm c4" style={{ border: '2px solid white', marginLeft: -6 }}>PR</div>
+              <div className="avatar sm c6" style={{ border: '2px solid white', marginLeft: -6 }}>SJ</div>
+              <span className="muted-2" style={{ fontSize: 11.5, marginLeft: 8 }}>Aditya · Priya · Smit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ ic, k, v, mono, success }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 0', fontSize: 12 }}>
+      <span style={{ color: 'var(--ink-3)', display: 'flex', alignItems: 'center', gap: 6 }}>{ic}{k}</span>
+      <span className={mono ? 'mono' : ''} style={{ fontWeight: 500, color: success ? 'var(--success)' : 'var(--ink)' }}>{v}</span>
+    </div>
+  );
+}
+
+function MiniStat({ label, val, warn }) {
+  return (
+    <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px' }}>
+      <div style={{ fontSize: 11, color: 'var(--ink-4)' }}>{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', color: warn ? 'var(--warning)' : 'var(--ink)' }}>{val}</div>
+    </div>
+  );
+}
+
+function WorkflowSteps({ steps }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {steps.map((s, i) => (
+        <div key={i} style={{ display: 'flex', gap: 12, padding: '6px 0', position: 'relative' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{
+              width: 22, height: 22, borderRadius: '50%',
+              background: s.done ? 'var(--success)' : s.current ? 'var(--primary-soft)' : 'var(--surface)',
+              color: s.done ? 'white' : s.current ? 'var(--primary)' : 'var(--ink-4)',
+              border: s.current ? '2px solid var(--primary)' : 'none',
+              display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 600, flexShrink: 0
+            }}>
+              {s.done ? <I.check size={12}/> : i + 1}
+            </div>
+            {i < steps.length - 1 && <div style={{ width: 2, flex: 1, background: s.done ? 'var(--success)' : 'var(--border)', minHeight: 14 }} />}
+          </div>
+          <div style={{ paddingBottom: 12, flex: 1 }}>
+            <div style={{ fontSize: 13, fontWeight: s.current ? 600 : 500, color: s.done || s.current ? 'var(--ink)' : 'var(--ink-3)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              {s.label}
+              {s.auto && <span className="badge primary" style={{ fontSize: 9.5, padding: '1px 6px' }}><I.zap size={9}/> auto</span>}
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink-4)', marginTop: 2 }}>
+              {s.time}{s.detail && <span> · {s.detail}</span>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AddClientModal({ close }) {
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-title">Add new client</div>
+          <button className="icon-btn" style={{ marginLeft: 'auto' }} onClick={close}><I.x size={16}/></button>
+        </div>
+        <div className="modal-body">
+          <div className="col" style={{ gap: 14 }}>
+            <div className="grid-2"><div className="field"><label>Firm name</label><input className="input" placeholder="e.g. Acme Industries Pvt Ltd"/></div><div className="field"><label>Entity type</label><select className="select"><option>Private Limited</option><option>Partnership</option><option>Proprietorship</option><option>HUF</option><option>LLP</option></select></div></div>
+            <div className="grid-2"><div className="field"><label>GSTIN</label><input className="input mono" placeholder="24XXXXXXXXXXXX"/></div><div className="field"><label>PAN</label><input className="input mono" placeholder="XXXXX0000X"/></div></div>
+            <hr className="div"/>
+            <div className="grid-2"><div className="field"><label>Primary contact name</label><input className="input" /></div><div className="field"><label>WhatsApp number</label><div className="input-group"><span className="prefix">🇮🇳 +91</span><input className="input"/></div></div></div>
+            <div className="field">
+              <label>Services to engage</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {['GST', 'TDS', 'ITR', 'Audit', 'ROC', 'Bookkeeping', 'Payroll'].map((s, i) => (
+                  <span key={s} className={`badge ${i < 3 ? 'primary' : 'neutral'}`} style={{ cursor: 'pointer', padding: '5px 10px' }}>{i < 3 && <I.check size={10}/>} {s}</span>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <label>Send welcome message on WhatsApp</label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--ink-3)' }}>
+                <span className="toggle on"/> Introduce Kyzen, ask for required documents for current season
+              </label>
+            </div>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-ghost" onClick={close}>Cancel</button>
+          <button className="btn btn-primary">Add client</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { Clients });

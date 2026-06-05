@@ -1,0 +1,56 @@
+// Kyzen shared data — realistic Indian CA firm data
+const DATA = (() => {
+  const clients = [
+    { id: 'c1', name: 'Sharma Textiles Pvt Ltd', type: 'Private Limited', gstin: '24AABCS1234F1Z5', pan: 'AABCS1234F', phone: '+91 98250 12345', contact: 'Rakesh Sharma', services: ['GST', 'TDS', 'Audit'], status: 'active', onboarded: '2024-04-12', docs: 12, pending: 2, avatar: 'c1', turnover: '₹4.2 Cr' },
+    { id: 'c2', name: 'Patel Pharmaceuticals', type: 'Partnership', gstin: '24AAFCP9087K1Z2', pan: 'AAFCP9087K', phone: '+91 98790 87654', contact: 'Meera Patel', services: ['GST', 'TDS'], status: 'active', onboarded: '2023-11-03', docs: 8, pending: 0, avatar: 'c2', turnover: '₹1.8 Cr' },
+    { id: 'c3', name: 'Rajkot Traders', type: 'Proprietorship', gstin: '24BCUPT4412H1Z9', pan: 'BCUPT4412H', phone: '+91 99245 33221', contact: 'Hiren Thakkar', services: ['GST'], status: 'active', onboarded: '2024-06-20', docs: 4, pending: 1, avatar: 'c3', turnover: '₹72 L' },
+    { id: 'c4', name: 'Mehta Jewellers', type: 'HUF', gstin: '24AAAHM6621N1Z3', pan: 'AAAHM6621N', phone: '+91 97250 44980', contact: 'Jayesh Mehta', services: ['GST', 'ITR'], status: 'active', onboarded: '2022-08-14', docs: 15, pending: 0, avatar: 'c4', turnover: '₹6.4 Cr' },
+    { id: 'c5', name: 'Vora Logistics', type: 'Private Limited', gstin: '24AACCV3388J1Z7', pan: 'AACCV3388J', phone: '+91 98985 11122', contact: 'Dharmesh Vora', services: ['GST', 'TDS', 'ROC'], status: 'attention', onboarded: '2024-01-09', docs: 6, pending: 3, avatar: 'c5', turnover: '₹2.9 Cr' },
+    { id: 'c6', name: 'Shree Balaji Industries', type: 'Private Limited', gstin: '24AAECS7711L1Z4', pan: 'AAECS7711L', phone: '+91 98242 77866', contact: 'Nirav Shah', services: ['GST', 'Audit', 'ROC'], status: 'active', onboarded: '2023-02-28', docs: 21, pending: 0, avatar: 'c6', turnover: '₹11.2 Cr' },
+    { id: 'c7', name: 'Divya Fabrics', type: 'Proprietorship', gstin: '24CDBPT8899G1Z1', pan: 'CDBPT8899G', phone: '+91 99094 21133', contact: 'Divya Trivedi', services: ['GST'], status: 'inactive', onboarded: '2023-07-15', docs: 3, pending: 0, avatar: 'c7', turnover: '₹48 L' },
+    { id: 'c8', name: 'Modi Construction', type: 'Partnership', gstin: '24AAEFM5534Q1Z8', pan: 'AAEFM5534Q', phone: '+91 98258 66777', contact: 'Bhavin Modi', services: ['GST', 'TDS', 'ITR', 'Audit'], status: 'active', onboarded: '2021-05-22', docs: 18, pending: 1, avatar: 'c8', turnover: '₹8.7 Cr' },
+  ];
+
+  const deadlines = [
+    { date: 7, name: 'TDS Payment', code: 'TDS', applies: 12 },
+    { date: 10, name: 'GSTR-7 / GSTR-8', code: 'GST', applies: 3 },
+    { date: 11, name: 'GSTR-1 (Monthly)', code: 'GST', applies: 24 },
+    { date: 13, name: 'GSTR-6 (ISD)', code: 'GST', applies: 2 },
+    { date: 15, name: 'PF / ESI Payment', code: 'TDS', applies: 8 },
+    { date: 20, name: 'GSTR-3B (Monthly)', code: 'GST', applies: 28 },
+    { date: 25, name: 'GSTR-3B (Quarterly)', code: 'GST', applies: 6 },
+    { date: 30, name: 'TDS Return (26Q)', code: 'TDS', applies: 15 },
+  ];
+
+  const activity = [
+    { t: '2 min ago', type: 'doc', text: 'Meera Patel shared GSTR-1 Challan', client: 'Patel Pharmaceuticals', status: 'auto-validated' },
+    { t: '14 min ago', type: 'msg', text: 'Query: "TDS rate for consultancy 10% ya 2%?"', client: 'Rajkot Traders', status: 'AI answered' },
+    { t: '38 min ago', type: 'remind', text: 'GSTR-3B reminder sent to 24 clients', client: null, status: 'delivered' },
+    { t: '1 hr ago', type: 'doc', text: 'Bank statement uploaded · Aug 2025', client: 'Sharma Textiles', status: 'pending review' },
+    { t: '2 hr ago', type: 'file', text: 'GSTR-1 filed · ARN: AA240925111987K', client: 'Mehta Jewellers', status: 'confirmed' },
+    { t: '3 hr ago', type: 'msg', text: 'Invoice follow-up auto-sent (3rd reminder)', client: 'Vora Logistics', status: 'unpaid' },
+    { t: '5 hr ago', type: 'doc', text: 'Purchase invoices — 14 files', client: 'Modi Construction', status: 'OCR complete' },
+  ];
+
+  const conversations = [
+    { id: 'w1', client: 'Meera Patel', firm: 'Patel Pharmaceuticals', last: 'Sent. GSTR-1 challan attached ✓', time: '2m', unread: 0, pinned: true, avatar: 'c2', online: true },
+    { id: 'w2', client: 'Rakesh Sharma', firm: 'Sharma Textiles', last: 'Can you share August bank statement?', time: '14m', unread: 2, avatar: 'c1' },
+    { id: 'w3', client: 'Hiren Thakkar', firm: 'Rajkot Traders', last: 'TDS rate consultancy fees?', time: '38m', unread: 1, avatar: 'c3', bot: true },
+    { id: 'w4', client: 'Jayesh Mehta', firm: 'Mehta Jewellers', last: 'Thank you. Payment done.', time: '2h', unread: 0, avatar: 'c4' },
+    { id: 'w5', client: 'Dharmesh Vora', firm: 'Vora Logistics', last: '⚠ Reminder: Invoice #4421 overdue (12 days)', time: '3h', unread: 0, avatar: 'c5' },
+    { id: 'w6', client: 'Nirav Shah', firm: 'Shree Balaji', last: 'Okay, will send by Monday', time: 'Yesterday', unread: 0, avatar: 'c6' },
+    { id: 'w7', client: 'Bhavin Modi', firm: 'Modi Construction', last: 'Purchase invoices sent in 2 parts', time: 'Yesterday', unread: 0, avatar: 'c8' },
+  ];
+
+  const messages = [
+    { from: 'in', text: 'Namaste Rakesh ji 🙏\n\nThis is a friendly reminder from Kyzen for Sharma Textiles:\n\n📋 *GSTR-3B for Aug 2025* is due on *20 Sep 2025* (5 days).\n\nPlease share the following by 17 Sep:\n• Sales register (August)\n• Purchase register\n• Bank statement', time: '10:14 AM', bot: true },
+    { from: 'out', text: 'Bank statement toh bhej diya tha pichhle hafte. Dobara chahiye?', time: '10:22 AM' },
+    { from: 'in', text: "Let me check — I'll confirm in a moment.", time: '10:22 AM', bot: true },
+    { from: 'in', text: "✓ Found it — Bank statement for July 2025 was received on 8 Sep.\n\nFor Aug GSTR-3B we need *August's* bank statement. Can you share it today?", time: '10:23 AM', bot: true },
+    { from: 'out', text: 'Acha, August chahiye. Bhejta hu.', time: '10:31 AM' },
+    { from: 'out', text: '[Document] HDFC_Aug2025.pdf', time: '11:08 AM', doc: 'HDFC_Aug2025.pdf' },
+    { from: 'in', text: '✓ Received. Auto-validated:\n• Account: HDFC XX4421\n• Period: 01-Aug to 31-Aug ✓\n• 47 transactions\n• Total credits: ₹18.4L\n\nFiled under Sharma Textiles → FY25-26 → GST → Aug. Your CA will be notified. 📁', time: '11:08 AM', bot: true },
+  ];
+
+  return { clients, deadlines, activity, conversations, messages };
+})();

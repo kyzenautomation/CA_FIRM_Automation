@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Local data
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/*.sqlite3
+data/vault/
+!data/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+/dist/
+/build/
+*.egg
+
+# Frontend (when added later)
+node_modules/
+.next/
+out/
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Alembic
+alembic/versions/*.pyc

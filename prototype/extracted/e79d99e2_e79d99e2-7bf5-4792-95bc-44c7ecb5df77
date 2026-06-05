@@ -1,0 +1,197 @@
+// Dashboard
+function Dashboard({ go }) {
+  return (
+    <>
+      <Topbar
+        crumbs={['Updhyay Padia & Associates', 'Dashboard']}
+        actions={
+          <>
+            <div className="segment">
+              <button className="on">Today</button>
+              <button>Week</button>
+              <button>Month</button>
+              <button>Quarter</button>
+            </div>
+            <button className="btn btn-secondary"><I.download size={14} /> Export</button>
+            <button className="btn btn-primary" onClick={() => go('clients')}><I.plus size={14} /> New client</button>
+          </>
+        }
+      />
+      <div className="page">
+        <div className="page-header">
+          <div>
+            <div className="page-title">Good morning, Aditya 👋</div>
+            <div className="page-subtitle">Wednesday · 17 Sep 2025 · 3 deadlines this week · <span style={{ color: 'var(--success)' }}>All systems operational</span></div>
+          </div>
+        </div>
+
+        <div className="stat-grid">
+          <StatCard label="Active clients" value="148" trend={{ dir: 'up', v: '+4 this mo' }} spark={[20,22,25,24,28,32,36,38]} icon={<I.users size={14}/>} />
+          <StatCard label="Messages today" value="1,284" trend={{ dir: 'up', v: '+18%' }} spark={[40,55,48,70,65,82,75,90]} icon={<I.chat size={14}/>} />
+          <StatCard label="Documents received" value="84" trend={{ dir: 'up', v: '62 auto-validated' }} spark={[10,15,12,20,22,28,26,32]} icon={<I.doc size={14}/>} />
+          <StatCard label="Staff hours saved" value="47.2" unit="hrs" trend={{ dir: 'up', v: '≈ ₹14,160 / wk' }} spark={[12,18,20,24,28,32,38,42]} icon={<I.sparkles size={14}/>} />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1.55fr 1fr', gap: 16 }}>
+          <div className="col" style={{ gap: 16 }}>
+            <div className="card">
+              <div className="card-header">
+                <div>
+                  <div className="card-title">Upcoming deadlines · next 10 days</div>
+                  <div className="card-subtitle">Auto-reminders running · next batch at 9:00 AM tomorrow</div>
+                </div>
+                <button className="btn btn-ghost sm" onClick={() => go('calendar')} style={{ marginLeft: 'auto' }}>View calendar <I.chevR size={12} /></button>
+              </div>
+              <div style={{ padding: 4 }}>
+                {[
+                  { d: '20 Sep', day: 'Sat', diff: '3 days', name: 'GSTR-3B · August 2025', clients: 124, done: 96, code: 'gst', sent: true },
+                  { d: '25 Sep', day: 'Thu', diff: '8 days', name: 'GSTR-3B Quarterly · Q1 FY26', clients: 6, done: 2, code: 'gst', sent: true },
+                  { d: '30 Sep', day: 'Tue', diff: '13 days', name: 'Tax Audit Report (3CA/3CD)', clients: 18, done: 4, code: 'tds', sent: false },
+                  { d: '30 Sep', day: 'Tue', diff: '13 days', name: 'Transfer Pricing (3CEB)', clients: 3, done: 0, code: 'itr', sent: false },
+                ].map(row => {
+                  const pct = Math.round(row.done / row.clients * 100);
+                  return (
+                    <div key={row.name} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
+                      <div style={{ textAlign: 'center', width: 52, flexShrink: 0 }}>
+                        <div style={{ fontSize: 11, color: 'var(--ink-4)', fontWeight: 600 }}>{row.day.toUpperCase()}</div>
+                        <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>{row.d.split(' ')[0]}</div>
+                        <div style={{ fontSize: 10, color: 'var(--ink-4)' }}>{row.d.split(' ')[1]}</div>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                          <span style={{ fontSize: 13, fontWeight: 550 }}>{row.name}</span>
+                          <span className={`badge ${row.diff.startsWith('3') ? 'warn' : 'neutral'}`}>{row.diff}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <div className="progress" style={{ flex: 1, maxWidth: 260 }}>
+                            <div className="progress-fill" style={{ width: `${pct}%`, background: pct > 70 ? 'var(--success)' : pct > 30 ? 'var(--warning)' : 'var(--primary)' }} />
+                          </div>
+                          <span className="mono" style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>{row.done}/{row.clients} filed</span>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        {row.sent ? <span className="badge success"><I.check size={10}/> reminders sent</span> : <button className="btn btn-secondary sm"><I.send size={11}/> Send reminders</button>}
+                        <button className="icon-btn"><I.more size={14}/></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-header">
+                <div className="card-title">Clients needing your attention</div>
+                <div className="card-subtitle">Flagged by workflow rules</div>
+                <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                  <button className="btn btn-ghost sm">All <span className="muted-2">(12)</span></button>
+                </div>
+              </div>
+              <div>
+                {[
+                  { name: 'Vora Logistics', reason: 'Missing 3 docs for GSTR-3B', sev: 'danger', age: '2 days', c: 'c5' },
+                  { name: 'Sharma Textiles', reason: 'Bank statement for Aug pending', sev: 'warn', age: '4 hrs', c: 'c1' },
+                  { name: 'Rajkot Traders', reason: 'AI escalated query — TDS 194J rate', sev: 'info', age: '38 min', c: 'c3' },
+                  { name: 'Modi Construction', reason: 'Invoice #4412 mismatch (Tally vs portal)', sev: 'warn', age: '1 day', c: 'c8' },
+                ].map((r, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', borderBottom: i < 3 ? '1px solid var(--border)' : 'none', cursor: 'pointer' }}>
+                    <div className={`avatar md ${r.c}`}>{r.name.split(' ').map(w => w[0]).slice(0,2).join('')}</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 13, fontWeight: 550 }}>{r.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r.reason}</div>
+                    </div>
+                    <span className={`badge ${r.sev}`}>{r.age}</span>
+                    <button className="icon-btn"><I.chevR size={14}/></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right column */}
+          <div className="col" style={{ gap: 16 }}>
+            <div className="card">
+              <div className="card-header">
+                <div className="card-title">Live activity</div>
+                <button className="icon-btn" style={{ marginLeft: 'auto' }}><I.more size={14} /></button>
+              </div>
+              <div style={{ padding: '4px 0' }}>
+                {DATA.activity.slice(0, 6).map((a, i) => {
+                  const iconMap = { doc: <I.doc size={14}/>, msg: <I.chat size={14}/>, remind: <I.bell size={14}/>, file: <I.check size={14}/> };
+                  const colorMap = { doc: 'var(--info)', msg: 'var(--primary)', remind: 'var(--warning)', file: 'var(--success)' };
+                  return (
+                    <div key={i} style={{ display: 'flex', gap: 10, padding: '10px 16px' }}>
+                      <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--surface)', color: colorMap[a.type], display: 'grid', placeItems: 'center', flexShrink: 0 }}>{iconMap[a.type]}</div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 12.5, color: 'var(--ink)', lineHeight: 1.45 }}>{a.text}</div>
+                        <div style={{ fontSize: 11, color: 'var(--ink-4)', marginTop: 2 }}>
+                          {a.client && <span>{a.client} · </span>}{a.t} · <span style={{ color: 'var(--success)' }}>{a.status}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-header">
+                <div className="card-title">AI assistant</div>
+                <span className="badge primary"><I.sparkles size={10}/> Claude Sonnet</span>
+              </div>
+              <div className="card-body" style={{ padding: 14 }}>
+                <div style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 10 }}>This week's AI actions</div>
+                <div className="col" style={{ gap: 8 }}>
+                  <AIStat label="Client queries answered" value="126" soft="94% resolved without staff" />
+                  <AIStat label="Documents auto-validated" value="84" soft="OCR + schema checks" />
+                  <AIStat label="Bank txn → GST coding" value="2,417" soft="ready for CA review" />
+                </div>
+                <div className="input-group" style={{ marginTop: 14 }}>
+                  <span className="prefix" style={{ color: 'var(--primary)' }}><I.sparkles size={14}/></span>
+                  <input className="input" placeholder="Ask anything — e.g. Who hasn't shared July bank statement?" />
+                </div>
+              </div>
+            </div>
+
+            <div className="card" style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81)', color: 'white', border: 'none' }}>
+              <div style={{ padding: 18 }}>
+                <div style={{ fontSize: 11, opacity: 0.7, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>Trial · 18 days left</div>
+                <div style={{ fontSize: 16, fontWeight: 600, marginTop: 8, marginBottom: 4 }}>You've saved 47.2 staff hours</div>
+                <div style={{ fontSize: 12.5, opacity: 0.8, lineHeight: 1.5, marginBottom: 14 }}>At ₹300/hr that's ₹14,160 this week alone. Lock in annual pricing and save ₹14,000/yr.</div>
+                <button className="btn btn-primary sm" style={{ background: 'white', color: '#312e81' }}>Upgrade to Professional →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function StatCard({ label, value, unit, trend, spark, icon }) {
+  return (
+    <div className="stat">
+      <div className="stat-label">{icon} {label}</div>
+      <div className="stat-value">{value}{unit && <span style={{ fontSize: 14, color: 'var(--ink-3)', marginLeft: 4, fontWeight: 500 }}>{unit}</span>}</div>
+      <div className={`stat-trend ${trend.dir}`}>
+        {trend.dir === 'up' ? <I.arrow_up size={12}/> : <I.arrow_dr size={12}/>}
+        {trend.v}
+      </div>
+      <div className="stat-spark"><Sparkline data={spark} color={trend.dir === 'up' ? 'var(--success)' : 'var(--danger)'} w={72} h={24} /></div>
+    </div>
+  );
+}
+
+function AIStat({ label, value, soft }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: 'var(--bg)', borderRadius: 8 }}>
+      <div>
+        <div style={{ fontSize: 12.5, fontWeight: 550 }}>{label}</div>
+        <div style={{ fontSize: 11, color: 'var(--ink-4)' }}>{soft}</div>
+      </div>
+      <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{value}</div>
+    </div>
+  );
+}
+
+Object.assign(window, { Dashboard });

@@ -1,0 +1,197 @@
+// Compliance Calendar
+function ComplianceCalendar({ go }) {
+  const [view, setView] = React.useState('month');
+  const [selectedEvent, setSelectedEvent] = React.useState(null);
+  const monthDays = [];
+  // September 2025 starts on Monday (day 1)
+  // Show 35 days: Aug 31 (Sun) ... Oct 4 (Sat)
+  for (let i = -1; i < 34; i++) {
+    const d = new Date(2025, 8, 1 + i); // Sep = 8
+    monthDays.push({ date: d.getDate(), month: d.getMonth(), other: d.getMonth() !== 8, today: d.getDate() === 17 && d.getMonth() === 8 });
+  }
+
+  const events = {
+    7:  [{ t: 'TDS Payment · 12 clients', c: 'tds' }],
+    10: [{ t: 'GSTR-7 / GSTR-8 · 3', c: 'gst' }],
+    11: [{ t: 'GSTR-1 · 124 clients', c: 'gst' }, { t: 'Reminders T-3 sent', c: 'custom' }],
+    13: [{ t: 'GSTR-6 (ISD) · 2', c: 'gst' }],
+    15: [{ t: 'PF/ESI Payment · 8', c: 'tds' }, { t: 'Advance Tax Q2 · 38', c: 'itr' }],
+    17: [{ t: 'Today · 3 tasks', c: 'custom' }],
+    20: [{ t: 'GSTR-3B · 124 clients', c: 'gst' }],
+    25: [{ t: 'GSTR-3B (Qtly) · 6', c: 'gst' }],
+    30: [{ t: 'TDS Return 26Q · 15', c: 'tds' }, { t: 'Tax Audit · 18', c: 'roc' }, { t: 'TP 3CEB · 3', c: 'itr' }],
+  };
+
+  return (
+    <>
+      <Topbar
+        crumbs={['Updhyay Padia & Associates', 'Compliance calendar']}
+        actions={
+          <>
+            <div className="segment">
+              <button className={view === 'month' ? 'on' : ''} onClick={() => setView('month')}>Month</button>
+              <button className={view === 'week' ? 'on' : ''} onClick={() => setView('week')}>Week</button>
+              <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>List</button>
+            </div>
+            <button className="btn btn-secondary"><I.filter size={13}/> Filter</button>
+            <button className="btn btn-primary"><I.plus size={13}/> Custom deadline</button>
+          </>
+        }
+      />
+      <div className="page">
+        <div className="page-header">
+          <div>
+            <div className="page-title">September 2025</div>
+            <div className="page-subtitle">8 compliance events · 212 reminders queued · next batch 9:00 AM tomorrow</div>
+          </div>
+          <div className="page-header-actions">
+            <button className="icon-btn"><I.chevL size={14}/></button>
+            <button className="btn btn-secondary sm">Today</button>
+            <button className="icon-btn"><I.chevR size={14}/></button>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16 }}>
+          <div>
+            <div className="cal-grid">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                <div key={d} className="cal-dow">{d}</div>
+              ))}
+              {monthDays.map((d, i) => {
+                const evs = !d.other ? (events[d.date] || []) : [];
+                return (
+                  <div key={i} className={`cal-day ${d.other ? 'other' : ''} ${d.today ? 'today' : ''}`}>
+                    <div className="cal-day-num">{d.date}</div>
+                    {evs.map((e, j) => (
+                      <span key={j} className={`cal-event ${e.c}`} onClick={() => setSelectedEvent({ ...e, date: d.date })}>{e.t}</span>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ marginTop: 14, display: 'flex', gap: 14, alignItems: 'center', fontSize: 11.5, color: 'var(--ink-3)' }}>
+              <LegendDot c="#3730a3" bg="#eef2ff" l="GST"/>
+              <LegendDot c="#86198f" bg="#fdf4ff" l="TDS"/>
+              <LegendDot c="#065f46" bg="#ecfdf5" l="ITR / Adv Tax"/>
+              <LegendDot c="#9a3412" bg="#fff7ed" l="ROC / Audit"/>
+              <span className="muted-2" style={{ marginLeft: 'auto' }}>Synced 2 min ago · India Tax Calendar FY 2025-26</span>
+            </div>
+          </div>
+
+          {/* Today panel */}
+          <div className="card" style={{ alignSelf: 'start' }}>
+            <div className="card-header">
+              <div>
+                <div className="card-title">Today · 17 Sep</div>
+                <div className="card-subtitle">3 items · 38 reminders delivered</div>
+              </div>
+            </div>
+            <div style={{ padding: '6px 0' }}>
+              <TodayItem title="Reminders sent · GSTR-3B" desc="T-3 notification to 124 clients" status="delivered" time="9:00 AM" />
+              <TodayItem title="Follow-up · GSTR-3B" desc="Missing docs from 28 clients" status="running" time="11:30 AM" />
+              <TodayItem title="TDS payment reminder" desc="T-1 to 12 clients" status="queued" time="6:00 PM" />
+            </div>
+            <div style={{ padding: 14, borderTop: '1px solid var(--border)' }}>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Automation rules</div>
+              <RuleItem name="GST reminder cascade" active count="4 steps" />
+              <RuleItem name="Document auto-request" active count="triggers T-5" />
+              <RuleItem name="Filed → confirm client" active count="instant" />
+            </div>
+          </div>
+        </div>
+
+        {selectedEvent && <EventModal ev={selectedEvent} close={() => setSelectedEvent(null)} />}
+      </div>
+    </>
+  );
+}
+
+function LegendDot({ c, bg, l }) {
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+    <span style={{ width: 10, height: 10, borderRadius: 3, background: bg, border: `1.5px solid ${c}` }}/>{l}
+  </span>;
+}
+
+function TodayItem({ title, desc, status, time }) {
+  const map = {
+    delivered: { icon: <I.check size={11}/>, cls: 'success', label: 'Delivered' },
+    running: { icon: <I.clock size={11}/>, cls: 'warn', label: 'Running' },
+    queued: { icon: <I.clock size={11}/>, cls: 'neutral', label: 'Queued' },
+  };
+  const s = map[status];
+  return (
+    <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
+        <span style={{ fontSize: 12.5, fontWeight: 550, flex: 1 }}>{title}</span>
+        <span className={`badge ${s.cls}`}>{s.icon} {s.label}</span>
+      </div>
+      <div style={{ fontSize: 11.5, color: 'var(--ink-4)', display: 'flex', justifyContent: 'space-between' }}>
+        <span>{desc}</span><span className="mono">{time}</span>
+      </div>
+    </div>
+  );
+}
+
+function RuleItem({ name, active, count }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontSize: 12.5 }}>
+      <I.zap size={12} style={{ color: active ? 'var(--primary)' : 'var(--ink-4)' }}/>
+      <span style={{ flex: 1 }}>{name}</span>
+      <span className="muted-2" style={{ fontSize: 11 }}>{count}</span>
+      <span className={`toggle ${active ? 'on' : ''}`}/>
+    </div>
+  );
+}
+
+function EventModal({ ev, close }) {
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <div className="modal lg" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <div className="modal-title">GSTR-3B · August 2025</div>
+            <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 2 }}>Due Saturday, 20 September 2025 · 3 days remaining</div>
+          </div>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+            <button className="btn btn-secondary sm"><I.send size={12}/> Send batch reminder</button>
+            <button className="icon-btn" onClick={close}><I.x size={16}/></button>
+          </div>
+        </div>
+        <div className="modal-body">
+          <div className="grid-3" style={{ marginBottom: 16 }}>
+            <MiniStat label="Applies to" val="124" />
+            <MiniStat label="Filed" val="96" />
+            <MiniStat label="Pending" val="28" warn />
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>Pending clients (28)</div>
+          <table className="table" style={{ fontSize: 12.5 }}>
+            <thead><tr><th>Client</th><th>Docs</th><th>Last reminder</th><th>Response</th><th>Status</th></tr></thead>
+            <tbody>
+              {[
+                ['Sharma Textiles', '3/4', 'T-3 · 9:01 AM', 'Aug bank stmt sent', 'docs-pending'],
+                ['Vora Logistics', '1/4', 'T-3 · 9:01 AM', 'No reply', 'overdue'],
+                ['Rajkot Traders', '4/4', '—', '—', 'ready'],
+                ['Modi Construction', '3/4', 'T-3 · 9:01 AM', 'Purchase invoices sent', 'docs-pending'],
+              ].map((r, i) => (
+                <tr key={i}>
+                  <td>{r[0]}</td>
+                  <td className="mono">{r[1]}</td>
+                  <td className="mono" style={{ fontSize: 11.5 }}>{r[2]}</td>
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)' }}>{r[3]}</td>
+                  <td>
+                    {r[4] === 'docs-pending' && <span className="badge warn">Docs pending</span>}
+                    {r[4] === 'overdue' && <span className="badge danger"><I.alert size={10}/> Overdue</span>}
+                    {r[4] === 'ready' && <span className="badge success"><I.check size={10}/> Ready to file</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { ComplianceCalendar });
